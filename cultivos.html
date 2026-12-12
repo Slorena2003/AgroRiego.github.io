@@ -1936,7 +1936,7 @@ Responde en español, solo JSON:
     input.id = 'api-key';
     input.type = 'password';
     input.className = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2';
-    try { input.value = localStorage.getItem('gemini-key') || 'AQ.Ab8RN6Kp3tF7yp45BJ2KSJuA1voA2_szvmwuNTqqRUsEpTB7iQ'; } catch (e) {}
+    try { input.value = localStorage.getItem('gemini-key') || ''; } catch (e) {}
     caja.appendChild(input);
     $('scanner-image').closest('.split-grid-even').before(caja);
 
