@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoreo en Vivo | Sistema de Riego Automatizado - Caranavi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(145deg, #022c22 0%, #064e3b 45%, #0c4a6e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .nav-scroll {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .nav-pill-active {
+            background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.55);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.80);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.94);
+            transform: translateY(-4px);
+        }
+        @keyframes aurora-float {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(22px, -16px) scale(1.06); }
+        }
+        @keyframes gentle-bob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .aurora-orb {
+            animation: aurora-float 12s ease-in-out infinite;
+        }
+        .animate-bob {
+            animation: gentle-bob 3.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950 relative flex flex-col justify-between min-h-screen">
+
+    <!-- Orbes decorativos ambientales -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="aurora-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="aurora-orb absolute top-1/2 -right-24 w-96 h-96 rounded-full bg-sky-400/20 blur-3xl"></div>
+        <div class="aurora-orb absolute bottom-0 left-1/3 w-80 h-80 rounded-full bg-amber-300/15 blur-3xl"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR UNIFICADA                                -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+
+            <div class="flex items-center justify-between min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 min-w-0 group">
+                    <div class="animate-bob w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-slate-950 shadow-md shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                            <path d="M12 11v6"></path>
+                            <path d="M9.5 14.5L12 17l2.5-2.5"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-extrabold tracking-widest uppercase text-emerald-300 leading-none truncate">
+                            Caranavi • Bolivia
+                        </span>
+                        <span class="font-display text-base sm:text-lg font-bold text-white tracking-tight truncate block">
+                            AgroRiego Inteligente
+                        </span>
+                    </div>
+                </a>
+
+                <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()"
+                    class="lg:hidden inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 transition cursor-pointer shrink-0">
+                    <span>Pestañas</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <nav id="main-nav-links" class="hidden lg:flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5 bg-white/5 lg:bg-slate-900/85 p-1.5 rounded-2xl border border-white/10 nav-scroll overflow-x-auto max-w-full">
+                <a href="index.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Inicio / Carátula</span>
+                </a>
+                <a href="catalogo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📦</span>
+                    <span>Catálogo y Kits</span>
+                </a>
+                <a href="cotizador.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🧮</span>
+                    <span>Cotizador</span>
+                </a>
+                <a href="monitoreo.html"
+                    class="nav-pill-active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📡</span>
+                    <span>Monitoreo Vivo</span>
+                </a>
+                <a href="postventa.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🛠️</span>
+                    <span>Postventa</span>
+                </a>
+                <a href="flujo_caja.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📈</span>
+                    <span>Flujo de Caja</span>
+                </a>
+                <a href="cultivos.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🌿</span>
+                    <span>Cultivos y Clima</span>
+                </a>
+                <a href="juego.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-400/15 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🎮</span>
+                    <span>Aprende Jugando</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENIDO PRINCIPAL: MONITOREO EN VIVO INTERACTIVO CON MOVIMIENTO     -->
+    <!-- ===================================================================== -->
+    <main class="relative z-10 max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-7 flex flex-col gap-6">
+
+        <!-- ENCABEZADO + SELECTOR DE SECTOR EN CARANAVI -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50 border-t-4 border-t-emerald-400 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="space-y-2.5 max-w-3xl min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-3 py-1 rounded-full border border-emerald-300/70 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        Simulador de Telemetría en Tiempo Real
+                    </span>
+                    <span class="bg-sky-100 text-sky-900 text-[11px] font-extrabold px-3 py-1 rounded-full border border-sky-300/70">
+                        Caranavi • Yungas de La Paz
+                    </span>
+                </div>
+
+                <h1 class="font-display text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
+                    Vista Previa y Simulador de Monitoreo en Vivo
+                </h1>
+
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Observa cómo funciona la instalación en campo: los sensores miden la humedad cerca de las raíces, el indicador tipo semáforo avisa si el suelo está seco, óptimo o saturado, y la electroválvula abre o cierra el goteo de forma automática o manual.
+                </p>
+            </div>
+
+            <!-- Selector de Sector de Parcela -->
+            <div class="bg-slate-950 text-white rounded-3xl p-4 sm:p-5 border border-emerald-400/40 shadow-xl w-full lg:w-80 shrink-0 space-y-2">
+                <label for="sector-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                    Sector Monitoreado (0,25 ha)
+                </label>
+                <select id="sector-select" onchange="changeSector()"
+                    class="w-full bg-slate-900 text-white border border-white/20 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer">
+                    <option value="sector1">Sector 1 • Café de Altura en Ladera</option>
+                    <option value="sector2">Sector 2 • Cítricos y Frutales de Valle</option>
+                </select>
+                <p id="sector-subtitle" class="text-[11px] text-slate-300 leading-snug">
+                    Rango ideal: 55% – 70% de humedad • Goteo por turnos
+                </p>
+            </div>
+        </section>
+
+        <!-- ESCENARIO PRINCIPAL: CANVAS ANIMADO (7 COLS) + PANEL DE CONTROL Y SEMÁFORO (5 COLS) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+            <!-- Lienzo Hidráulico y Agrícola con Mucho Movimiento (7 cols) -->
+            <div class="lg:col-span-7 bg-slate-950/95 text-white rounded-3xl shadow-2xl border-4 border-emerald-400/45 overflow-hidden flex flex-col justify-between min-w-0">
+                <div class="px-4 py-3 bg-slate-900/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping"></span>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                            Simulación Física de Parcela, Raíces, Sensor y Válvula
+                        </span>
+                    </div>
+                    <span id="valve-status-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] font-extrabold px-3 py-0.5 rounded-full">
+                        VÁLVULA CERRADA (EN ESPERA)
+                    </span>
+                </div>
+
+                <!-- Canvas Animado de Gran Dinamismo -->
+                <div class="relative w-full h-[330px] sm:h-[390px]">
+                    <canvas id="monitorCanvas"></canvas>
+                </div>
+
+                <!-- Botones Rápidos para Probar Escenarios de Campo -->
+                <div class="bg-slate-900/95 px-4 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-300 font-semibold">Probar condiciones en campo:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="simulateDrySoil()"
+                            class="bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                            🌵 Simular Suelo Seco
+                        </button>
+                        <button type="button" onclick="simulateRainEvent()"
+                            class="bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                            🌧️ Simular Lluvia en Caranavi
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Derecho: Lectura de Humedad, Semáforo y Botón de Válvula (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-5 min-w-0">
+
+                <!-- Tarjeta de Humedad, Semáforo y Control Interactivo de Válvula -->
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/50 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+                                Telemetría del Sensor Capacitivo
+                            </span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                                Estado de Humedad y Válvula
+                            </h2>
+                        </div>
+                        <span id="mode-pill" class="bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-3 py-1 rounded-full">
+                            Modo Automático
+                        </span>
+                    </div>
+
+                    <!-- Lectura Grande + Semáforo Visual de 3 Luces -->
+                    <div class="bg-slate-950 text-white rounded-2xl p-4 flex items-center justify-between gap-4 shadow-lg">
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Humedad del Suelo</p>
+                            <p id="moisture-value" class="font-display text-4xl sm:text-5xl font-bold text-emerald-400 mt-0.5">62%</p>
+                            <p id="status-message" class="text-xs text-slate-300 mt-1">
+                                Nivel equilibrado en la zona radicular.
+                            </p>
+                        </div>
+
+                        <!-- Indicador Tipo Semáforo -->
+                        <div class="bg-slate-900 border border-white/15 rounded-2xl p-2.5 flex flex-col items-center gap-2 shrink-0">
+                            <div class="flex items-center gap-2">
+                                <span id="light-red" class="w-4 h-4 rounded-full bg-red-950 border border-red-700/50 transition-all duration-300"></span>
+                                <span class="text-[10px] font-bold text-slate-400 w-12">Seco</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="light-yellow" class="w-4 h-4 rounded-full bg-amber-950 border border-amber-700/50 transition-all duration-300"></span>
+                                <span class="text-[10px] font-bold text-slate-400 w-12">Regando</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="light-green" class="w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_14px_#34d399] transition-all duration-300"></span>
+                                <span class="text-[10px] font-bold text-slate-200 w-12">Óptimo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Progreso de Humedad -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-[11px] font-bold text-slate-600">
+                            <span>0% Seco</span>
+                            <span class="text-emerald-700">Zona Óptima (55%–70%)</span>
+                            <span>100% Saturado</span>
+                        </div>
+                        <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden p-0.5 shadow-inner">
+                            <div id="moisture-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 62%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Botones Interactivos: Encender/Apagar Válvula y Alternar Modo Auto/Manual -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <button id="toggle-valve-btn" type="button" onclick="toggleValveManual()"
+                            class="bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-display text-sm sm:text-base py-3 px-4 rounded-2xl shadow-lg transition cursor-pointer">
+                            💧 Abrir Válvula de Goteo
+                        </button>
+                        <button id="toggle-mode-btn" type="button" onclick="toggleAutoMode()"
+                            class="bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-400/30 font-display text-sm sm:text-base py-3 px-4 rounded-2xl shadow transition cursor-pointer">
+                            🤖 Cambiar a Manual
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explicación Clara para el Usuario: Cómo Funciona en la Práctica -->
+                <div class="glass-panel rounded-3xl p-5 shadow-2xl border border-white/50 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                            Guía de Lectura Rápida
+                        </span>
+                        <h3 class="font-display text-lg font-bold text-slate-900 mt-1">
+                            ¿Qué Está Ocurriendo en Esta Vista?
+                        </h3>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-700 leading-relaxed">
+                        <div class="bg-white/80 rounded-2xl p-3 border border-white shadow-sm">
+                            <strong class="text-red-700">Luz Roja / Alerta Seca:</strong> Cuando baja el umbral de humedad, el controlador activa la electroválvula de 24 V para enviar gotas directo a las raíces.
+                        </div>
+                        <div class="bg-white/80 rounded-2xl p-3 border border-white/80 shadow-sm">
+                            <strong class="text-emerald-800">Luz Verde / Nivel Óptimo:</strong> El cultivo tiene el agua necesaria; el sistema evita riegos innecesarios, ahorra agua y previene encharcamientos.
+                        </div>
+                        <div class="bg-white/80 rounded-2xl p-3 border border-white/80 shadow-sm">
+                            <strong class="text-sky-800">Luz Azul / Alta Humedad o Lluvia:</strong> Si llueve en Caranavi o el suelo supera el límite, el riego se detiene automáticamente.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- GALERÍA VISUAL DE CAMPO: INSTALACIÓN, SENSORES Y PRODUCCIÓN EN CARANAVI -->
+        <!-- ===================================================================== -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200/80 pb-3">
+                <div>
+                    <span class="bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase">
+                        Referencia Visual de Campo
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                        Así Se Conecta el Monitoreo con la Parcela
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+                    Integración entre lectura de humedad, conducción por goteo y cultivos representativos de Caranavi.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <article class="glass-card rounded-2xl overflow-hidden border border-white/80 shadow-md flex flex-col">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=80"
+                        onerror="this.src='https://placehold.co/600x360/065f46/ffffff?text=Sensores+y+Control';"
+                        alt="Sensores y unidad de control" class="w-full h-36 object-cover">
+                    <div class="p-4 space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Telemetría</span>
+                        <h3 class="font-display text-base font-bold text-slate-900">Sensores y Controlador</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Captan la humedad del suelo y comandan las electroválvulas de 24 V según el umbral del cultivo.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="glass-card rounded-2xl overflow-hidden border border-white/80 shadow-md flex flex-col">
+                    <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=700&q=80"
+                        onerror="this.src='https://placehold.co/600x360/0284c7/ffffff?text=Riego+por+Goteo';"
+                        alt="Líneas de riego por goteo en parcela" class="w-full h-36 object-cover">
+                    <div class="p-4 space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase text-sky-900 bg-sky-100 px-2 py-0.5 rounded-full">Distribución</span>
+                        <h3 class="font-display text-base font-bold text-slate-900">Goteo en Zona Radicular</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Entrega agua de forma localizada reduciendo evaporación, malezas y esfuerzo manual diario.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="glass-card rounded-2xl overflow-hidden border border-white/80 shadow-md flex flex-col">
+                    <img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=700&q=80"
+                        onerror="this.src='https://placehold.co/600x360/78350f/ffffff?text=Cafe+Caranavi';"
+                        alt="Cultivo de café en Caranavi" class="w-full h-36 object-cover">
+                    <div class="p-4 space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">Sector 1</span>
+                        <h3 class="font-display text-base font-bold text-slate-900">Café de Altura</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Evita tanto el estrés por sequía en época seca como el exceso de agua tras lluvias locales.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="glass-card rounded-2xl overflow-hidden border border-white/80 shadow-md flex flex-col">
+                    <img src="https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=700&q=80"
+                        onerror="this.src='https://placehold.co/600x360/ea580c/ffffff?text=Citricos+Caranavi';"
+                        alt="Cítricos de Caranavi" class="w-full h-36 object-cover">
+                    <div class="p-4 space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase text-orange-900 bg-orange-100 px-2 py-0.5 rounded-full">Sector 2</span>
+                        <h3 class="font-display text-base font-bold text-slate-900">Cítricos Yungueños</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Favorece la floración, el tamaño del fruto y el uso eficiente del agua en la parcela.
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PIE DE PÁGINA INSTITUCIONAL                                           -->
+    <!-- ===================================================================== -->
+    <footer class="relative z-10 bg-slate-950/85 backdrop-blur-xl border-t border-white/10 text-slate-300 mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5 text-center sm:text-left">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <div>
+                    <p class="font-bold text-white">
+                        Carrera de Administración de Empresas • Universidad Mayor de San Andrés
+                    </p>
+                    <p class="text-slate-400 text-[11px]">
+                        Sistema de Riego Automatizado por Goteo con Sensores de Humedad — Caranavi, La Paz
+                    </p>
+                </div>
+            </div>
+
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
+                Gestión 2026
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-nav-links');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        const monitorState = {
+            sector: 'sector1',
+            moisture: 62,
+            valveOpen: false,
+            autoMode: true,
+            time: 0,
+            drops: [],
+            flowDots: Array.from({ length: 14 }, (_, i) => ({ pos: i / 14 })),
+            clouds: [
+                { x: 60, y: 42, vx: 0.45 },
+                { x: 280, y: 58, vx: 0.35 }
+            ]
+        };
+
+        function changeSector() {
+            const sel = document.getElementById('sector-select');
+            monitorState.sector = sel ? sel.value : 'sector1';
+            const sub = document.getElementById('sector-subtitle');
+            if (monitorState.sector === 'sector1') {
+                monitorState.moisture = 62;
+                if (sub) sub.textContent = 'Rango ideal: 55% – 70% de humedad • Café en ladera';
+            } else {
+                monitorState.moisture = 46;
+                if (sub) sub.textContent = 'Rango ideal: 52% – 72% de humedad • Cítricos y frutales';
+            }
+            syncMonitorUI();
+        }
+
+        function simulateDrySoil() {
+            monitorState.moisture = 28;
+            if (monitorState.autoMode) {
+                monitorState.valveOpen = true;
+            }
+            syncMonitorUI();
+        }
+
+        function simulateRainEvent() {
+            monitorState.moisture = 84;
+            if (monitorState.autoMode) {
+                monitorState.valveOpen = false;
+            }
+            for (let i = 0; i < 24; i++) {
+                monitorState.drops.push({
+                    x: 40 + Math.random() * (monitorCanvas.width - 80),
+                    y: 45 + Math.random() * 40,
+                    vy: 3.4 + Math.random() * 1.5,
+                    color: '#93c5fd'
+                });
+            }
+            syncMonitorUI();
+        }
+
+        function toggleValveManual() {
+            monitorState.autoMode = false;
+            monitorState.valveOpen = !monitorState.valveOpen;
+            syncMonitorUI();
+        }
+
+        function toggleAutoMode() {
+            monitorState.autoMode = !monitorState.autoMode;
+            if (monitorState.autoMode) {
+                monitorState.valveOpen = monitorState.moisture < 50;
+            }
+            syncMonitorUI();
+        }
+
+        function syncMonitorUI() {
+            const mVal = Math.round(monitorState.moisture);
+            const valEl = document.getElementById('moisture-value');
+            const barEl = document.getElementById('moisture-progress-bar');
+            const msgEl = document.getElementById('status-message');
+            const badgeEl = document.getElementById('valve-status-badge');
+            const toggleBtn = document.getElementById('toggle-valve-btn');
+            const modePill = document.getElementById('mode-pill');
+            const modeBtn = document.getElementById('toggle-mode-btn');
+
+            const redLight = document.getElementById('light-red');
+            const yellowLight = document.getElementById('light-yellow');
+            const greenLight = document.getElementById('light-green');
+
+            if (valEl) valEl.textContent = `${mVal}%`;
+            if (barEl) barEl.style.width = `${Math.max(4, Math.min(100, mVal))}%`;
+
+            // Resetear luces del semáforo
+            if (redLight) redLight.className = 'w-4 h-4 rounded-full bg-red-950 border border-red-700/50 transition-all duration-300';
+            if (yellowLight) yellowLight.className = 'w-4 h-4 rounded-full bg-amber-950 border border-amber-700/50 transition-all duration-300';
+            if (greenLight) greenLight.className = 'w-4 h-4 rounded-full bg-emerald-950 border border-emerald-700/50 transition-all duration-300';
+
+            if (monitorState.valveOpen) {
+                if (yellowLight) yellowLight.className = 'w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_14px_#fbbf24] transition-all duration-300';
+                if (valEl) valEl.className = 'font-display text-4xl sm:text-5xl font-bold text-amber-300 mt-0.5';
+                if (barEl) barEl.className = 'h-full rounded-full bg-gradient-to-r from-amber-400 to-sky-400 transition-all duration-300';
+                if (msgEl) msgEl.textContent = 'Electroválvula abierta: enviando gotas a la zona radicular.';
+                if (badgeEl) {
+                    badgeEl.textContent = 'VÁLVULA ABIERTA (GOTEO ACTIVO)';
+                    badgeEl.className = 'bg-amber-400/20 text-amber-200 border border-amber-300/50 text-[11px] font-extrabold px-3 py-0.5 rounded-full';
+                }
+                if (toggleBtn) toggleBtn.textContent = '🛑 Cerrar Válvula de Goteo';
+            } else if (mVal < 40) {
+                if (redLight) redLight.className = 'w-4 h-4 rounded-full bg-red-500 shadow-[0_0_14px_#ef4444] transition-all duration-300';
+                if (valEl) valEl.className = 'font-display text-4xl sm:text-5xl font-bold text-red-400 mt-0.5';
+                if (barEl) barEl.className = 'h-full rounded-full bg-gradient-to-r from-red-500 to-amber-400 transition-all duration-300';
+                if (msgEl) msgEl.textContent = 'Alerta: humedad baja. El sistema requiere riego.';
+                if (badgeEl) {
+                    badgeEl.textContent = 'VÁLVULA CERRADA (SUELO SECO)';
+                    badgeEl.className = 'bg-red-500/20 text-red-200 border border-red-400/50 text-[11px] font-extrabold px-3 py-0.5 rounded-full';
+                }
+                if (toggleBtn) toggleBtn.textContent = '💧 Abrir Válvula de Goteo';
+            } else {
+                if (greenLight) greenLight.className = 'w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_14px_#34d399] transition-all duration-300';
+                if (valEl) valEl.className = 'font-display text-4xl sm:text-5xl font-bold text-emerald-400 mt-0.5';
+                if (barEl) barEl.className = 'h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300';
+                if (msgEl) msgEl.textContent = mVal > 78 ? 'Suelo con alta humedad: riego pausado para evitar exceso.' : 'Nivel equilibrado: cultivo en zona saludable.';
+                if (badgeEl) {
+                    badgeEl.textContent = 'VÁLVULA CERRADA (EN ESPERA)';
+                    badgeEl.className = 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] font-extrabold px-3 py-0.5 rounded-full';
+                }
+                if (toggleBtn) toggleBtn.textContent = '💧 Abrir Válvula de Goteo';
+            }
+
+            if (modePill) {
+                modePill.textContent = monitorState.autoMode ? 'Modo Automático' : 'Modo Manual';
+                modePill.className = monitorState.autoMode
+                    ? 'bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-3 py-1 rounded-full'
+                    : 'bg-sky-100 text-sky-900 text-[11px] font-extrabold px-3 py-1 rounded-full';
+            }
+            if (modeBtn) {
+                modeBtn.textContent = monitorState.autoMode ? '🤖 Cambiar a Manual' : '🔄 Volver a Automático';
+            }
+        }
+
+        const monitorCanvas = document.getElementById('monitorCanvas');
+        const mCtx = monitorCanvas.getContext('2d');
+
+        function resizeMonitorCanvas() {
+            if (!monitorCanvas) return;
+            const rect = monitorCanvas.parentElement.getBoundingClientRect();
+            monitorCanvas.width = rect.width;
+            monitorCanvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeMonitorCanvas);
+
+        function drawMonitorScene() {
+            const w = monitorCanvas.width;
+            const h = monitorCanvas.height;
+            if (!w || !h) return;
+
+            monitorState.time++;
+
+            // Evolución continua simulada
+            if (monitorState.valveOpen) {
+                monitorState.moisture = Math.min(92, monitorState.moisture + 0.055);
+                if (monitorState.autoMode && monitorState.moisture >= 70) {
+                    monitorState.valveOpen = false;
+                }
+            } else {
+                monitorState.moisture = Math.max(20, monitorState.moisture - 0.018);
+                if (monitorState.autoMode && monitorState.moisture <= 45) {
+                    monitorState.valveOpen = true;
+                }
+            }
+
+            if (monitorState.time % 8 === 0) {
+                syncMonitorUI();
+            }
+
+            mCtx.clearRect(0, 0, w, h);
+
+            // Cielo yungueño
+            const sky = mCtx.createLinearGradient(0, 0, 0, h * 0.64);
+            sky.addColorStop(0, '#020617');
+            sky.addColorStop(1, '#064e3b');
+            mCtx.fillStyle = sky;
+            mCtx.fillRect(0, 0, w, h);
+
+            // Sol animado
+            const sunX = w * 0.86;
+            const sunY = h * 0.16;
+            mCtx.beginPath();
+            mCtx.arc(sunX, sunY, 20 + Math.sin(monitorState.time * 0.05) * 2, 0, Math.PI * 2);
+            mCtx.fillStyle = '#facc15';
+            mCtx.fill();
+
+            // Nubes suaves
+            monitorState.clouds.forEach(c => {
+                c.x += c.vx;
+                if (c.x > w + 50) c.x = -60;
+                mCtx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+                mCtx.beginPath();
+                mCtx.arc(c.x, c.y, 16, 0, Math.PI * 2);
+                mCtx.arc(c.x + 16, c.y - 4, 20, 0, Math.PI * 2);
+                mCtx.arc(c.x + 34, c.y, 15, 0, Math.PI * 2);
+                mCtx.fill();
+            });
+
+            // Montañas al fondo
+            mCtx.fillStyle = '#065f46';
+            mCtx.beginPath();
+            mCtx.moveTo(0, h * 0.64);
+            mCtx.lineTo(w * 0.25, h * 0.42);
+            mCtx.lineTo(w * 0.55, h * 0.55);
+            mCtx.lineTo(w * 0.82, h * 0.38);
+            mCtx.lineTo(w, h * 0.52);
+            mCtx.lineTo(w, h);
+            mCtx.lineTo(0, h);
+            mCtx.fill();
+
+            // Suelo y raíces
+            const groundY = h * 0.64;
+            const soilGrad = mCtx.createLinearGradient(0, groundY, 0, h);
+            soilGrad.addColorStop(0, '#451a03');
+            soilGrad.addColorStop(1, '#1c1917');
+            mCtx.fillStyle = soilGrad;
+            mCtx.fillRect(0, groundY, w, h - groundY);
+
+            mCtx.fillStyle = '#10b981';
+            mCtx.fillRect(0, groundY - 4, w, 8);
+
+            // Tubería principal + Electroválvula
+            const pipeY = groundY - 14;
+            mCtx.fillStyle = '#1e293b';
+            mCtx.fillRect(w * 0.08, pipeY, w * 0.84, 6);
+
+            // Caja de Electroválvula (izquierda-centro)
+            const valveX = w * 0.18;
+            mCtx.fillStyle = monitorState.valveOpen ? '#f59e0b' : '#334155';
+            mCtx.beginPath();
+            mCtx.roundRect(valveX - 14, pipeY - 14, 28, 22, 6);
+            mCtx.fill();
+            mCtx.strokeStyle = '#ffffff';
+            mCtx.lineWidth = 2;
+            mCtx.stroke();
+
+            // Puntos de flujo de agua en tubería cuando la válvula está abierta
+            if (monitorState.valveOpen) {
+                monitorState.flowDots.forEach(dot => {
+                    dot.pos = (dot.pos + 0.015) % 1;
+                    const fx = valveX + dot.pos * (w * 0.72);
+                    mCtx.beginPath();
+                    mCtx.arc(fx, pipeY + 3, 3.5, 0, Math.PI * 2);
+                    mCtx.fillStyle = '#38bdf8';
+                    mCtx.fill();
+                });
+            }
+
+            // Plantas en movimiento + goteros
+            const cols = [w * 0.34, w * 0.58, w * 0.80];
+            cols.forEach((px, idx) => {
+                const sway = Math.sin(monitorState.time * 0.05 + idx * 1.3) * 6;
+
+                // Raíces
+                mCtx.strokeStyle = monitorState.valveOpen ? '#38bdf8' : '#a8a29e';
+                mCtx.lineWidth = 2.5;
+                [-14, 0, 14].forEach(rx => {
+                    mCtx.beginPath();
+                    mCtx.moveTo(px, groundY + 4);
+                    mCtx.quadraticCurveTo(px + rx * 0.5, groundY + 28, px + rx + sway * 0.4, groundY + 52);
+                    mCtx.stroke();
+                });
+
+                // Planta
+                mCtx.save();
+                mCtx.translate(px, groundY - 4);
+                mCtx.rotate(sway * 0.014);
+                mCtx.fillStyle = '#15803d';
+                mCtx.fillRect(-3.5, -54, 7, 54);
+                mCtx.fillStyle = '#22c55e';
+                mCtx.beginPath();
+                mCtx.ellipse(-16, -32, 16, 8, -0.4, 0, Math.PI * 2);
+                mCtx.ellipse(16, -38, 16, 8, 0.4, 0, Math.PI * 2);
+                mCtx.ellipse(0, -58, 19, 12, 0, 0, Math.PI * 2);
+                mCtx.fill();
+
+                // Frutos según sector
+                mCtx.fillStyle = monitorState.sector === 'sector1' ? '#ef4444' : '#f97316';
+                mCtx.beginPath();
+                mCtx.arc(-9, -36, 4, 0, Math.PI * 2);
+                mCtx.arc(10, -42, 4, 0, Math.PI * 2);
+                mCtx.fill();
+                mCtx.restore();
+
+                // Gotero sobre la planta
+                mCtx.fillStyle = '#0ea5e9';
+                mCtx.fillRect(px - 5, pipeY + 4, 10, 6);
+
+                if (monitorState.valveOpen && monitorState.time % 12 === idx * 4) {
+                    monitorState.drops.push({
+                        x: px,
+                        y: pipeY + 10,
+                        vy: 2.6,
+                        color: '#38bdf8'
+                    });
+                }
+            });
+
+            // Sensor capacitivo con señal inalámbrica
+            const sensorX = w * 0.46;
+            mCtx.fillStyle = '#cbd5e1';
+            mCtx.fillRect(sensorX - 2, groundY - 2, 4, 42);
+            mCtx.fillStyle = '#0f172a';
+            mCtx.beginPath();
+            mCtx.roundRect(sensorX - 13, groundY - 38, 26, 36, 6);
+            mCtx.fill();
+            mCtx.strokeStyle = '#34d399';
+            mCtx.lineWidth = 2;
+            mCtx.stroke();
+
+            const pulseR = 10 + ((monitorState.time % 65) / 65) * 34;
+            mCtx.beginPath();
+            mCtx.arc(sensorX, groundY - 38, pulseR, Math.PI * 1.15, Math.PI * 1.85);
+            mCtx.strokeStyle = `rgba(52, 211, 153, ${1 - ((monitorState.time % 65) / 65)})`;
+            mCtx.lineWidth = 2;
+            mCtx.stroke();
+
+            // Dibujar y mover gotas
+            for (let i = monitorState.drops.length - 1; i >= 0; i--) {
+                const d = monitorState.drops[i];
+                d.y += d.vy;
+                mCtx.beginPath();
+                mCtx.arc(d.x, d.y, 3.8, 0, Math.PI * 2);
+                mCtx.fillStyle = d.color || '#38bdf8';
+                mCtx.fill();
+                if (d.y > groundY + 20) {
+                    monitorState.drops.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(drawMonitorScene);
+        }
+
+        window.onload = function() {
+            resizeMonitorCanvas();
+            syncMonitorUI();
+            drawMonitorScene();
+        };
+    </script>
+</body>
+</html>

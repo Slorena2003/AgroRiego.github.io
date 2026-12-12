@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Pulso de la Raíz | Aprende Jugando - AgroRiego Caranavi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top, #10b981 0%, #065f46 55%, #022c22 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        h1, h2, h3, .font-game, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .nav-scroll {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .nav-pill-active {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #022c22;
+            box-shadow: 0 6px 16px -4px rgba(245, 158, 11, 0.55);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.06); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+        }
+        .pulse-btn {
+            animation: heartbeat 2s infinite;
+        }
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shine 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between min-h-screen">
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR UNIFICADA                                -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-xl border-b border-white/10 shadow-lg w-full">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+
+            <!-- Marca y botón móvil -->
+            <div class="flex items-center justify-between min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-slate-950 shadow-md shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                            <path d="M12 11v6"></path>
+                            <path d="M9.5 14.5L12 17l2.5-2.5"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-extrabold tracking-widest uppercase text-emerald-300 leading-none truncate">
+                            Caranavi • Yungas • La Paz
+                        </span>
+                        <span class="font-display text-base sm:text-lg font-bold text-white tracking-tight truncate block">
+                            AgroRiego Inteligente
+                        </span>
+                    </div>
+                </a>
+
+                <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()"
+                    class="lg:hidden inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 transition cursor-pointer shrink-0">
+                    <span>Pestañas</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Pestañas unificadas del proyecto -->
+            <nav id="main-nav-links" class="hidden lg:flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5 bg-white/5 lg:bg-slate-900/90 p-1.5 rounded-2xl border border-white/10 nav-scroll overflow-x-auto max-w-full min-w-0">
+                <a href="index.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Inicio / Carátula</span>
+                </a>
+                <a href="catalogo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📦</span>
+                    <span>Catálogo y Kits</span>
+                </a>
+                <a href="cotizador.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🧮</span>
+                    <span>Cotizador</span>
+                </a>
+                <a href="monitoreo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📡</span>
+                    <span>Monitoreo Vivo</span>
+                </a>
+                <a href="cultivos.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🌿</span>
+                    <span>Cultivos y Clima</span>
+                </a>
+                <a href="postventa.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🛠️</span>
+                    <span>Postventa</span>
+                </a>
+                <a href="flujo_caja.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📈</span>
+                    <span>Flujo de Caja</span>
+                </a>
+                <a href="juego.html"
+                    class="nav-pill-active px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🎮</span>
+                    <span>Aprende Jugando</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENIDO PRINCIPAL DEL JUEGO: EL PULSO DE LA RAÍZ                    -->
+    <!-- ===================================================================== -->
+    <div class="w-full max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-6 flex flex-col gap-3 sm:gap-4">
+
+        <!-- Cabecera Vibrante del Juego -->
+        <section class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 sm:px-6 shadow-2xl border-b-4 border-amber-400 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-lime-400 via-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg text-2xl shrink-0">
+                    🌿
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Aprende Jugando</span>
+                        <span id="crop-badge" class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">Etapa 1/4: Semillero</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-emerald-950 tracking-tight">El Pulso de la Raíz</h1>
+                </div>
+            </div>
+
+            <!-- Marcadores en Vivo -->
+            <div class="grid grid-cols-4 gap-2 w-full md:w-auto">
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-3 py-1.5 text-center">
+                    <p class="text-[10px] font-extrabold text-emerald-600 uppercase">Puntos</p>
+                    <p id="ui-score" class="font-game text-lg sm:text-xl font-bold text-emerald-950">0</p>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-3 py-1.5 text-center">
+                    <p class="text-[10px] font-extrabold text-amber-600 uppercase">Etapa</p>
+                    <p id="ui-stage-progress" class="font-game text-lg sm:text-xl font-bold text-amber-600">0/3</p>
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl px-3 py-1.5 text-center">
+                    <p class="text-[10px] font-extrabold text-sky-600 uppercase">Ahorro H₂O</p>
+                    <p id="ui-water" class="font-game text-lg sm:text-xl font-bold text-sky-700">100%</p>
+                </div>
+                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl px-3 py-1.5 text-center">
+                    <p class="text-[10px] font-extrabold text-rose-600 uppercase">Vidas Raíz</p>
+                    <p id="ui-lives" class="font-game text-base sm:text-lg font-bold text-rose-600">❤️❤️❤️</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Banner de Evento Climático Activo -->
+        <div id="stage-event-banner" class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white rounded-2xl px-4 py-2 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+            <div class="flex items-center gap-2">
+                <span id="stage-event-icon" class="text-lg">🌱</span>
+                <span id="stage-event-text">ETAPA 1 — SEMILLERO: Logra 3 pulsos en la Zona Dorada para germinar.</span>
+            </div>
+            <span id="stage-hazard-tag" class="bg-black/25 px-3 py-0.5 rounded-full text-xs shrink-0">Clima Estable</span>
+        </div>
+
+        <!-- Área Principal del Simulador Visual (Canvas Animado + Medidor de Pulso) -->
+        <main class="relative bg-slate-900 rounded-3xl shadow-2xl border-4 border-white/30 overflow-hidden flex flex-col">
+            
+            <!-- Barra Superior del Sensor dentro del Escenario -->
+            <div class="bg-slate-950/90 backdrop-blur-md px-4 py-3 border-b border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 z-10">
+                <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                    <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider">Sensor Capacitivo en Tiempo Real:</span>
+                    <span id="ui-moisture-text" class="font-game text-xl font-bold text-white">50%</span>
+                </div>
+
+                <!-- Barra de Pulso Dinámico con Zona Dorada -->
+                <div class="w-full sm:w-2/3 relative">
+                    <div class="h-6 w-full rounded-full bg-slate-800 border-2 border-slate-700 relative overflow-hidden shadow-inner">
+                        <!-- Zona Roja Izquierda (Sequía) -->
+                        <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-red-600 to-orange-500 opacity-85" style="width: 35%;"></div>
+                        <!-- Zona Dorada / Verde (Objetivo de Riego) -->
+                        <div id="target-zone-bar" class="absolute inset-y-0 bg-gradient-to-r from-amber-300 via-emerald-400 to-amber-300 border-x-2 border-white shadow-[0_0_15px_rgba(52,211,153,0.9)]" style="left: 35%; width: 25%;">
+                            <span class="block text-[10px] font-black text-slate-950 text-center leading-5 uppercase tracking-tighter">✨ ZONA DORADA ✨</span>
+                        </div>
+                        <!-- Zona Azul Derecha (Encharcamiento) -->
+                        <div class="absolute inset-y-0 right-0 bg-gradient-to-r from-sky-500 to-indigo-600 opacity-85" style="width: 40%;"></div>
+
+                        <!-- Marcador Móvil de Humedad Actual -->
+                        <div id="moisture-needle" class="absolute top-0 bottom-0 w-2 bg-white shadow-[0_0_10px_#fff] transition-all duration-75" style="left: 50%;"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] font-bold text-slate-400 mt-1 px-1">
+                        <span>🌵 Estrés Hídrico (Seco)</span>
+                        <span class="text-amber-300">🎯 ¡Activa Goteo Aquí!</span>
+                        <span>🌊 Exceso / Encharcado</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lienzo Interactivo con Movimiento (Planta, Raíces, Sensor, Gotas, Partículas) -->
+            <div class="relative w-full h-[340px] sm:h-[400px]">
+                <canvas id="rootCanvas"></canvas>
+
+                <!-- Mensaje Flotante de Retroalimentación (Ej: ¡PULSO PERFECTO +150!) -->
+                <div id="feedback-banner" class="pointer-events-none absolute top-6 left-1/2 transform -translate-x-1/2 opacity-0 transition-all duration-300 z-20">
+                    <div id="feedback-pill" class="px-6 py-2 rounded-full font-game text-xl sm:text-2xl font-bold text-white shadow-2xl border-2 border-white">
+                        ¡PULSO PERFECTO!
+                    </div>
+                </div>
+
+                <!-- Etiqueta flotante del cultivo actual -->
+                <div class="absolute bottom-3 left-3 bg-black/55 backdrop-blur-md text-white px-3.5 py-2 rounded-2xl border border-white/15 text-xs">
+                    <p class="font-bold text-amber-300" id="cultivo-nombre">🌱 Café Caturra (Caranavi)</p>
+                    <p class="text-slate-300 text-[11px]" id="cultivo-info">Evaporación moderada • Raíz media</p>
+                </div>
+            </div>
+
+            <!-- Panel de Control Inferior (Botón Principal de Acción) -->
+            <div class="bg-slate-950 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/10">
+                <div class="text-center sm:text-left">
+                    <p class="text-xs font-bold text-slate-300">
+                        Presiona el botón o la tecla <kbd class="bg-slate-800 text-amber-300 px-2 py-0.5 rounded border border-slate-600 font-mono">ESPACIO</kbd> cuando la aguja esté en la <span class="text-emerald-400 font-extrabold">Zona Dorada</span>.
+                    </p>
+                </div>
+
+                <button id="btn-pulse" onmousedown="triggerIrrigationPulse()" ontouchstart="triggerIrrigationPulse(event)"
+                    class="w-full sm:w-auto btn-shine pulse-btn bg-gradient-to-r from-sky-400 via-cyan-500 to-emerald-500 hover:from-sky-500 hover:to-emerald-600 active:scale-95 text-slate-950 font-game text-xl sm:text-2xl font-bold px-8 py-3.5 rounded-2xl shadow-[0_0_25px_rgba(14,165,233,0.6)] border-b-4 border-emerald-800 transition cursor-pointer flex items-center justify-center gap-2">
+                    <span>💧 ACTIVAR PULSO DE GOTEO</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PIE DE PÁGINA INSTITUCIONAL UMSA                                      -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-950/90 backdrop-blur-xl border-t border-white/10 text-slate-300 mt-4 w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-3 text-xs">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-white/10 pb-3">
+                <div class="flex items-start gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 mt-1"></span>
+                    <div>
+                        <p class="font-bold text-white">
+                            Universidad Mayor de San Andrés (UMSA) • Facultad de Ciencias Económicas y Financieras
+                        </p>
+                        <p class="text-emerald-300 font-semibold text-[11px]">
+                            Carrera de Administración de Empresas • Materia: Preparación y Evaluación de Proyectos
+                        </p>
+                        <p class="text-slate-400 text-[11px]">
+                            Docente: M.Sc. Carlos Eduardo Valenti Morales • Sistema de Riego Automatizado — Caranavi, La Paz
+                        </p>
+                    </div>
+                </div>
+
+                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
+                    Gestión 2026
+                </span>
+            </div>
+
+            <div class="text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p>
+                    <strong class="text-slate-200">Integrantes:</strong>
+                    Avalos Yujra Beimar Brandon • Castro Mendoza Stephanie Olivia • Farfan Choque Nicol Priscila • Quilla Mayta Vania Dubeysa • Quispe Quino Sharol Lorena • Torrez Suri Luz Carla
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Bienvenida -->
+    <div id="modal-start" class="fixed inset-0 bg-emerald-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-400 text-center">
+            <div class="w-20 h-20 mx-auto mb-3 rounded-3xl bg-gradient-to-br from-amber-300 to-emerald-500 flex items-center justify-center text-4xl shadow-lg">
+                🌱💧
+            </div>
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Tecnología de Riego • Caranavi</span>
+            <h2 class="font-game text-3xl sm:text-4xl font-bold text-emerald-950 mt-2 mb-2">El Pulso de la Raíz</h2>
+            <p class="text-slate-600 text-sm sm:text-base mb-5">
+                Observa en vivo cómo el sol de los Yungas evapora el agua del suelo. Activa la válvula de goteo <strong>justo cuando el sensor entre en la Zona Dorada</strong> para nutrir la raíz sin desperdiciar ni una gota.
+            </p>
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-left text-xs sm:text-sm space-y-2 mb-6">
+                <p>🎯 <strong>Acierto en Zona Dorada:</strong> +120 pts, multiplica tu Combo y hace crecer el cultivo.</p>
+                <p>🌊 <strong>Si riegas muy pronto (Zona Azul):</strong> Encharcas las raíces y pierdes eficiencia hídrica.</p>
+                <p>⏱️ <strong>Tienes 2 minutos y medio:</strong> el centro de la zona da 50% más, cada 30 segundos llega una ola de calor y terminar antes suma puntos.</p>
+                <p>🌵 <strong>Si dejas que llegue a 0%:</strong> La planta sufre estrés hídrico y pierdes una vida.</p>
+            </div>
+
+            <button onclick="startPulseGame()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-game text-xl py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-800 transition cursor-pointer">
+                ▶️ ¡Iniciar Simulación!
+            </button>
+            <button onclick="location.reload()" class="mt-3 text-sm font-bold underline text-slate-600">⬅️ Volver al inicio</button>
+        </div>
+    </div>
+
+    <!-- Modal Fin de Partida -->
+    <div id="modal-gameover" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-sky-400 text-center">
+            <div class="text-6xl mb-2" id="go-icon">🏆</div>
+            <h2 class="font-game text-3xl font-bold text-slate-900 mb-1" id="go-title">¡Cosecha Lograda!</h2>
+            <p class="text-slate-500 text-sm mb-5">Reporte del Sistema de Riego Automatizado:</p>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5">
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Puntaje Final</p>
+                    <p id="go-score" class="font-game text-2xl font-bold text-emerald-600">0</p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Eficiencia de Agua</p>
+                    <p id="go-water" class="font-game text-2xl font-bold text-sky-600">95%</p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Pulsos Perfectos</p>
+                    <p id="go-hits" class="font-game text-2xl font-bold text-amber-500">0</p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Etapa Lograda</p>
+                    <p id="go-level" class="font-game text-2xl font-bold text-purple-600">1 / 4</p>
+                </div>
+            </div>
+
+            <div id="go-certificate" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs sm:text-sm text-emerald-950 font-medium mb-5 text-left">
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-amber-400 hover:bg-amber-500 text-amber-950 font-game text-xl py-3.5 rounded-2xl shadow-lg border-b-4 border-amber-600 transition cursor-pointer">
+                🏠 Volver al inicio
+            </button>
+            <button id="btn-repetir" onclick="startPulseGame()" class="mt-3 text-sm font-bold underline text-slate-600">🔄 Repetir práctica</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-nav-links');
+            if (!nav) return;
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        const canvas = document.getElementById('rootCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 4 Etapas Completas con Principio, Retos Climáticos y Cosecha Final
+        const levels = [
+            {
+                level: 1,
+                name: '🌱 Semillero de Café Caturra',
+                badge: 'Etapa 1/4: Semillero',
+                info: 'Germinación inicial • Zona Dorada estable',
+                eventText: 'ETAPA 1 — SEMILLERO: Logra 3 pulsos perfectos para pasar a Crecimiento.',
+                eventIcon: '🌱',
+                hazardTag: 'Brisa Suave de Yungas',
+                requiredHits: 7,
+                drainSpeed: 0.26,
+                zoneStart: 30,
+                zoneWidth: 28,
+                zoneDriftAmp: 0,
+                windGusts: false,
+                plantType: 'coffee',
+                skyTop: '#38bdf8',
+                skyBottom: '#bae6fd'
+            },
+            {
+                level: 2,
+                name: '🍊 Crecimiento: Mandarina Yungueña',
+                badge: 'Etapa 2/4: Crecimiento',
+                info: 'Sol de media mañana • La Zona Dorada oscila',
+                eventText: 'ETAPA 2 — CRECIMIENTO: ¡El calor desplaza la Zona Dorada! Completa 3 pulsos.',
+                eventIcon: '☀️',
+                hazardTag: 'Oscilación Térmica',
+                requiredHits: 9,
+                drainSpeed: 0.30,
+                zoneStart: 34,
+                zoneWidth: 23,
+                zoneDriftAmp: 10,
+                windGusts: false,
+                plantType: 'citrus',
+                skyTop: '#f59e0b',
+                skyBottom: '#fde68a'
+            },
+            {
+                level: 3,
+                name: '🍫 Floración: Cacao Criollo Nativo',
+                badge: 'Etapa 3/4: Floración',
+                info: 'Ráfagas de viento • Evaporación acelerada',
+                eventText: 'ETAPA 3 — FLORACIÓN: ¡Ráfagas de viento aceleran la evaporación! Completa 4 pulsos.',
+                eventIcon: '🌬️',
+                hazardTag: 'Ráfagas de Viento',
+                requiredHits: 10,
+                drainSpeed: 0.34,
+                zoneStart: 36,
+                zoneWidth: 20,
+                zoneDriftAmp: 12,
+                windGusts: true,
+                plantType: 'cacao',
+                skyTop: '#fb7185',
+                skyBottom: '#fecdd3'
+            },
+            {
+                level: 4,
+                name: '🏆 Cosecha Final en Caranavi',
+                badge: 'Etapa 4/4: Cosecha Final',
+                info: 'Maduración máxima • ¡Completa 4 pulsos para cosechar!',
+                eventText: 'ETAPA 4 — COSECHA FINAL: ¡Logra 4 pulsos precisos para completar la cosecha!',
+                eventIcon: '🍒',
+                hazardTag: 'Desafío Final de Precisión',
+                requiredHits: 12,
+                drainSpeed: 0.38,
+                zoneStart: 38,
+                zoneWidth: 18,
+                zoneDriftAmp: 14,
+                windGusts: true,
+                plantType: 'coffee',
+                skyTop: '#6366f1',
+                skyBottom: '#c7d2fe'
+            }
+        ];
+
+        // Estado del juego
+        let game = {
+            running: false,
+            moisture: 70,
+            score: 0,
+            combo: 1,
+            hits: 0,
+            stageHits: 0,
+            waterEfficiency: 100,
+            lives: 3,
+            levelIndex: 0,
+            growth: 0.35,
+            time: 0,
+            currentZoneStart: 30,
+            drops: [],
+            particles: [],
+            rootPulseWave: 0
+        };
+
+        // Ajustar resolución del Canvas dinámicamente
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // Iniciar o reiniciar partida
+        function startPulseGame() {
+            document.getElementById('modal-start').classList.add('hidden');
+            document.getElementById('modal-gameover').classList.add('hidden');
+            resizeCanvas();
+
+            game = {
+                running: true,
+                moisture: 56,
+                score: 0,
+                combo: 1,
+                hits: 0,
+                stageHits: 0,
+                waterEfficiency: 100,
+                lives: 3,
+                levelIndex: 0,
+                growth: 0.35,
+                time: 0,
+                currentZoneStart: levels[0].zoneStart,
+                drops: [],
+                particles: [],
+                rootPulseWave: 0
+            };
+
+            applyLevelConfig();
+            updateHUD();
+        }
+
+        function applyLevelConfig() {
+            const lvl = levels[Math.min(game.levelIndex, levels.length - 1)];
+            game.stageHits = 0;
+            game.currentZoneStart = lvl.zoneStart;
+            document.getElementById('crop-badge').textContent = lvl.badge;
+            document.getElementById('cultivo-nombre').textContent = lvl.name;
+            document.getElementById('cultivo-info').textContent = lvl.info;
+            document.getElementById('stage-event-icon').textContent = lvl.eventIcon;
+            document.getElementById('stage-event-text').textContent = lvl.eventText;
+            document.getElementById('stage-hazard-tag').textContent = lvl.hazardTag;
+
+            const zoneBar = document.getElementById('target-zone-bar');
+            zoneBar.style.left = `${lvl.zoneStart}%`;
+            zoneBar.style.width = `${lvl.zoneWidth}%`;
+        }
+
+        // Mostrar mensaje animado sobre el canvas
+        let feedbackTimer;
+        function showFloatingFeedback(text, bgClass) {
+            const banner = document.getElementById('feedback-banner');
+            const pill = document.getElementById('feedback-pill');
+            pill.textContent = text;
+            pill.className = `px-6 py-2 rounded-full font-game text-lg sm:text-2xl font-bold text-white shadow-2xl border-2 border-white ${bgClass}`;
+
+            banner.classList.remove('opacity-0', '-translate-y-2');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(feedbackTimer);
+            feedbackTimer = setTimeout(() => {
+                banner.classList.remove('opacity-100', 'translate-y-0');
+                banner.classList.add('opacity-0', '-translate-y-2');
+            }, 950);
+        }
+
+        // Crear gotas y partículas animadas
+        function spawnWaterDrops(count, isPerfect) {
+            const centerX = canvas.width * 0.5;
+            const pipeY = canvas.height * 0.44;
+
+            for (let i = 0; i < count; i++) {
+                game.drops.push({
+                    x: centerX + (Math.random() - 0.5) * 90,
+                    y: pipeY + Math.random() * 15,
+                    vy: 3 + Math.random() * 3,
+                    radius: isPerfect ? 5 : 4,
+                    color: isPerfect ? '#38bdf8' : '#60a5fa'
+                });
+            }
+
+            if (isPerfect) {
+                for (let i = 0; i < 22; i++) {
+                    const angle = (Math.PI * 2 * i) / 22;
+                    game.particles.push({
+                        x: centerX,
+                        y: canvas.height * 0.62,
+                        vx: Math.cos(angle) * (2 + Math.random() * 3),
+                        vy: Math.sin(angle) * (2 + Math.random() * 3),
+                        life: 1,
+                        color: i % 2 === 0 ? '#fbbf24' : '#34d399'
+                    });
+                }
+            }
+        }
+
+        // Acción principal del jugador: Activar pulso de goteo
+        function triggerIrrigationPulse(e) {
+            if (e) e.preventDefault();
+            if (!game.running) return;
+            if (Date.now() - ultimoPulso < 350) return;
+            ultimoPulso = Date.now();
+
+            const lvl = levels[Math.min(game.levelIndex, levels.length - 1)];
+            const zoneStart = game.currentZoneStart;
+            const zoneEnd = zoneStart + lvl.zoneWidth;
+
+            // Verificar si la humedad está dentro de la Zona Dorada dinámica
+            if (game.moisture >= zoneStart && game.moisture <= zoneEnd) {
+                // ¡ACIERTO PERFECTO!
+                const centro = Math.abs(game.moisture - (zoneStart + lvl.zoneWidth / 2)) <= lvl.zoneWidth / 6;
+                const pointsEarned = Math.round(120 * game.combo * (centro ? 1.5 : 1) * (game.combo >= 5 ? 2 : 1) * (game.time >= 120 * 60 ? 2 : 1));
+                if (game.combo === 4) setTimeout(() => showFloatingFeedback('🔥 ¡MODO FIEBRE! Puntos dobles', 'bg-rose-600'), 500);
+                sonido(centro ? 990 : 660);
+                game.score += pointsEarned;
+                game.combo = Math.min(8, game.combo + 1);
+                game.hits++;
+                game.stageHits++;
+                game.moisture = Math.min(92, game.moisture + 34);
+                game.growth = Math.min(1.0, game.growth + 0.16);
+                game.rootPulseWave = 1.0;
+
+                spawnWaterDrops(18, true);
+                showFloatingFeedback(`${centro ? '🎯 ¡EN EL CENTRO!' : '✨ ¡PULSO PERFECTO!'} +${pointsEarned} pts`, 'bg-gradient-to-r from-emerald-500 to-amber-500');
+
+                // Avanzar de etapa al cumplir los pulsos requeridos o finalizar en Etapa 4
+                if (game.stageHits >= lvl.requiredHits) {
+                    if (game.levelIndex < levels.length - 1) {
+                        game.levelIndex++;
+                        game.growth = Math.max(0.45, game.growth);
+                        applyLevelConfig();
+                        setTimeout(() => {
+                            showFloatingFeedback(`🚀 ¡PASASTE A LA ETAPA ${game.levelIndex + 1}!`, 'bg-purple-600');
+                        }, 550);
+                    } else {
+                        // ¡Completó las 4 etapas y la cosecha final!
+                        game.score += 300 + Math.max(0, Math.ceil(150 - game.time / 60)) * 10;
+                        updateHUD();
+                        setTimeout(() => endGame(true), 600);
+                        return;
+                    }
+                }
+
+            } else if (game.moisture > zoneEnd) {
+                // SOBRE-RIEGO (Demasiado húmedo)
+                game.combo = 1;
+                game.moisture = Math.min(100, game.moisture + 22);
+                game.waterEfficiency = Math.max(40, game.waterEfficiency - 8);
+                game.score = Math.max(0, game.score - 40);
+                sonido(180);
+                spawnWaterDrops(12, false);
+                showFloatingFeedback('🌊 ¡Exceso de agua! -40 pts', 'bg-blue-600');
+            } else {
+                // Riego tardío (ya estaba en zona roja, pero salva la planta)
+                game.combo = 1;
+                game.moisture += 32;
+                game.waterEfficiency = Math.max(40, game.waterEfficiency - 3);
+                spawnWaterDrops(12, false);
+                showFloatingFeedback('💧 Rescate Tardío (+30 pts)', 'bg-amber-600');
+                game.score += 30;
+            }
+
+            updateHUD();
+        }
+
+        // Soporte para barra espaciadora
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                triggerIrrigationPulse();
+            }
+        });
+
+        let ultimoPulso = 0, audio;
+        function sonido(frecuencia) {
+            try {
+                audio = audio || new AudioContext();
+                const o = audio.createOscillator(), g = audio.createGain();
+                o.frequency.value = frecuencia;
+                g.gain.setValueAtTime(0.12, audio.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.18);
+                o.connect(g).connect(audio.destination);
+                o.start();
+                o.stop(audio.currentTime + 0.2);
+            } catch (e) {}
+        }
+
+        const reloj = document.createElement('div');
+        reloj.className = 'fixed bottom-2 right-2 z-40 bg-slate-950/90 text-white font-bold rounded-xl px-3 py-2 pointer-events-none';
+        document.body.appendChild(reloj);
+
+        function gotaDorada(icono = '💛') {
+            const g = document.createElement('button');
+            g.textContent = icono;
+            g.setAttribute('aria-label', 'Gota dorada');
+            g.className = 'fixed z-40 text-5xl animate-bounce';
+            g.style.left = 10 + Math.random() * 70 + 'vw';
+            g.style.top = 20 + Math.random() * 45 + 'vh';
+            g.onpointerdown = e => {
+                e.preventDefault();
+                e.stopPropagation();
+                g.remove();
+                if (!game.running) return;
+                if (icono === '💚') {
+                    game.lives = Math.min(3, game.lives + 1);
+                    game.score += 100;
+                    sonido(1100);
+                    showFloatingFeedback('💚 ¡Vida recuperada! +100 pts', 'bg-emerald-600');
+                    updateHUD();
+                    return;
+                }
+                game.score += 250;
+                sonido(1320);
+                showFloatingFeedback('💛 ¡Gota dorada! +250 pts', 'bg-amber-500');
+                updateHUD();
+            };
+            document.body.appendChild(g);
+            setTimeout(() => g.remove(), 2200);
+        }
+
+        function confeti() {
+            for (let i = 0; i < 60; i++) {
+                const c = document.createElement('span');
+                c.textContent = ['🎉', '💧', '🌱', '🍒', '✨'][i % 5];
+                c.style.cssText = `position:fixed;top:-30px;left:${Math.random() * 100}vw;z-index:80;pointer-events:none;font-size:22px`;
+                document.body.appendChild(c);
+                c.animate([{ transform: 'translateY(0)' }, { transform: `translateY(110vh) rotate(${Math.random() * 720}deg)` }],
+                    { duration: 2000 + Math.random() * 2000, delay: Math.random() * 800, fill: 'forwards' }).onfinish = () => c.remove();
+            }
+        }
+
+        function updateHUD() {
+            const quedan = Math.max(0, Math.ceil(150 - game.time / 60));
+            reloj.style.background = quedan <= 30 ? '#c026d3' : '';
+            reloj.textContent = `⏱️ ${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`;
+            const lvl = levels[Math.min(game.levelIndex, levels.length - 1)];
+            document.getElementById('ui-score').textContent = game.score;
+            document.getElementById('ui-stage-progress').textContent = `${game.stageHits}/${lvl.requiredHits}`;
+            document.getElementById('ui-water').textContent = `${game.waterEfficiency}%`;
+            document.getElementById('ui-lives').textContent = '❤️'.repeat(Math.max(0, game.lives)) || '💔';
+            document.getElementById('ui-moisture-text').textContent = `${Math.round(game.moisture)}%`;
+            document.getElementById('moisture-needle').style.left = `calc(${game.moisture}% - 4px)`;
+
+            const zoneBar = document.getElementById('target-zone-bar');
+            zoneBar.style.left = `${game.currentZoneStart}%`;
+            zoneBar.style.width = `${lvl.zoneWidth}%`;
+        }
+
+        function endGame(completedAllStages = false) {
+            game.running = false;
+            document.getElementById('modal-gameover').classList.remove('hidden');
+            document.getElementById('go-score').textContent = `${game.score} pts`;
+            document.getElementById('go-water').textContent = `${game.waterEfficiency}%`;
+            document.getElementById('go-hits').textContent = game.hits;
+            document.getElementById('go-level').textContent = completedAllStages ? '4 / 4 (Cosecha)' : `${game.levelIndex + 1} / 4`;
+
+            const certEl = document.getElementById('go-certificate');
+            if (completedAllStages) {
+                document.getElementById('go-icon').textContent = '🏆🍒';
+                document.getElementById('go-title').textContent = '¡Cosecha Completa en Caranavi!';
+                certEl.innerHTML = `<strong>Certificado de Precisión Hídrica:</strong> Superaste las 4 etapas (Semillero, Crecimiento, Floración y Cosecha Final) con <strong>${game.waterEfficiency}% de eficiencia en el uso del agua</strong>.`;
+            } else {
+                document.getElementById('go-icon').textContent = '🌱';
+                document.getElementById('go-title').textContent = '¡Ciclo Interrumpido!';
+                certEl.innerHTML = `<strong>Evaluación del Sensor:</strong> Alcanzaste la <strong>Etapa ${game.levelIndex + 1} de 4</strong> con ${game.hits} pulsos perfectos. Observa cómo se mueve la Zona Dorada y activa el goteo justo antes de caer en zona roja.`;
+            }
+        }
+
+        // Dibujar escena animada en el Canvas
+        function drawScene() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const groundY = h * 0.48;
+            const centerX = w * 0.5;
+            const lvl = levels[Math.min(game.levelIndex, levels.length - 1)];
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Cielo con degradado dinámico según nivel
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+            skyGrad.addColorStop(0, lvl.skyTop);
+            skyGrad.addColorStop(1, lvl.skyBottom);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, groundY);
+
+            // Sol animado con rayos giratorios
+            const sunX = w * 0.85;
+            const sunY = h * 0.16;
+            ctx.save();
+            ctx.translate(sunX, sunY);
+            ctx.rotate(game.time * 0.01);
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+            for (let i = 0; i < 8; i++) {
+                ctx.rotate(Math.PI / 4);
+                ctx.fillRect(-3, -38, 6, 76);
+            }
+            ctx.restore();
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fill();
+
+            // Montañas de los Yungas al fondo
+            ctx.fillStyle = '#059669';
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(w * 0.2, groundY - 65);
+            ctx.lineTo(w * 0.45, groundY - 25);
+            ctx.lineTo(w * 0.72, groundY - 80);
+            ctx.lineTo(w, groundY - 30);
+            ctx.lineTo(w, groundY);
+            ctx.fill();
+
+            // 2. Subsuelo (Tierra que cambia de color según humedad)
+            const soilGrad = ctx.createLinearGradient(0, groundY, 0, h);
+            if (game.moisture < 30) {
+                soilGrad.addColorStop(0, '#92400e');
+                soilGrad.addColorStop(1, '#451a03');
+            } else {
+                soilGrad.addColorStop(0, '#451a03');
+                soilGrad.addColorStop(1, '#1c1917');
+            }
+            ctx.fillStyle = soilGrad;
+            ctx.fillRect(0, groundY, w, h - groundY);
+
+            // Capa de césped superior
+            ctx.fillStyle = '#10b981';
+            ctx.fillRect(0, groundY - 6, w, 12);
+
+            // 3. Onda de humedad bajo tierra cuando se riega
+            if (game.rootPulseWave > 0.01) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(centerX, groundY + 45, (1 - game.rootPulseWave) * 160 + 20, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(56, 189, 248, ${game.rootPulseWave * 0.8})`;
+                ctx.lineWidth = 6;
+                ctx.stroke();
+                ctx.restore();
+                game.rootPulseWave *= 0.94;
+            }
+
+            // 4. Sistema Radicular Animado (Raíces que laten y absorben agua)
+            const sway = Math.sin(game.time * 0.05) * 4;
+            const rootScale = 0.7 + game.growth * 0.5;
+            ctx.save();
+            ctx.translate(centerX, groundY + 5);
+            ctx.scale(rootScale, rootScale);
+
+            const isOptimal = game.moisture >= lvl.zoneStart && game.moisture <= (lvl.zoneStart + lvl.zoneWidth);
+            ctx.strokeStyle = isOptimal ? '#fde047' : (game.moisture < 30 ? '#fca5a5' : '#d6d3d1');
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+
+            const branches = [-45, -22, 0, 22, 45];
+            branches.forEach((angleDeg, idx) => {
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                const endX = angleDeg * 1.4 + sway * (idx % 2 === 0 ? 1 : -1);
+                const endY = 75 + (idx === 2 ? 25 : 0);
+                ctx.quadraticCurveTo(angleDeg * 0.5, 40, endX, endY);
+                ctx.stroke();
+            });
+            ctx.restore();
+
+            // 5. Planta en Superficie (Con movimiento suave de brisa)
+            ctx.save();
+            ctx.translate(centerX, groundY - 4);
+            ctx.rotate(Math.sin(game.time * 0.04) * 0.04);
+            const plantSize = 0.65 + game.growth * 0.65;
+            ctx.scale(plantSize, plantSize);
+
+            // Tallo
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(-5, -75, 10, 75);
+
+            // Hojas frondosas
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.ellipse(-22, -45, 22, 11, -0.4, 0, Math.PI * 2);
+            ctx.ellipse(22, -55, 22, 11, 0.4, 0, Math.PI * 2);
+            ctx.ellipse(0, -82, 26, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Frutos según el cultivo de Caranavi
+            if (lvl.plantType === 'coffee') {
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(-12, -50, 5, 0, Math.PI * 2);
+                ctx.arc(14, -60, 5, 0, Math.PI * 2);
+                ctx.arc(4, -76, 5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (lvl.plantType === 'citrus') {
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.arc(-15, -48, 7, 0, Math.PI * 2);
+                ctx.arc(15, -58, 7, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (lvl.plantType === 'cacao') {
+                ctx.fillStyle = '#eab308';
+                ctx.beginPath();
+                ctx.ellipse(-12, -45, 6, 10, 0.2, 0, Math.PI * 2);
+                ctx.ellipse(12, -55, 6, 10, -0.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // 6. Manguera de Riego por Goteo y Goteros
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(centerX - 110, groundY - 12, 220, 6);
+            ctx.fillStyle = '#0ea5e9';
+            ctx.fillRect(centerX - 38, groundY - 14, 10, 10);
+            ctx.fillRect(centerX + 28, groundY - 14, 10, 10);
+
+            // 7. Sensor de Humedad Clavado junto a la Raíz
+            const sensorX = centerX + 75;
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(sensorX, groundY - 5, 6, 58);
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(sensorX - 14, groundY - 42, 34, 38, 6);
+            ctx.fill();
+            ctx.strokeStyle = isOptimal ? '#10b981' : '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(sensorX + 3, groundY - 26, 5, 0, Math.PI * 2);
+            ctx.fillStyle = isOptimal ? '#34d399' : (game.moisture < 30 ? '#ef4444' : '#38bdf8');
+            ctx.fill();
+
+            // 8. Animar Gotas de Agua cayendo
+            for (let i = game.drops.length - 1; i >= 0; i--) {
+                const d = game.drops[i];
+                d.y += d.vy;
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+                ctx.fillStyle = d.color;
+                ctx.fill();
+
+                if (d.y > groundY + 35) {
+                    game.drops.splice(i, 1);
+                }
+            }
+
+            // 9. Animar Partículas Doradas de Acierto
+            for (let i = game.particles.length - 1; i >= 0; i--) {
+                const p = game.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.03;
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+
+                if (p.life <= 0) {
+                    game.particles.splice(i, 1);
+                }
+            }
+        }
+
+        // Bucle principal de animación (60 FPS)
+        let lastFrame = 0;
+        function gameLoop(t = 0) {
+            requestAnimationFrame(gameLoop);
+            if (t - lastFrame < 1000 / 60 - 0.5) return;
+            lastFrame = t - lastFrame > 100 ? t : lastFrame + 1000 / 60;
+            game.time++;
+
+            if (game.running) {
+                const lvl = levels[Math.min(game.levelIndex, levels.length - 1)];
+
+                // Oscilación dinámica de la Zona Dorada según la etapa
+                if (lvl.zoneDriftAmp > 0) {
+                    const offset = Math.sin(game.time * 0.03) * lvl.zoneDriftAmp;
+                    game.currentZoneStart = Math.max(15, Math.min(72 - lvl.zoneWidth, lvl.zoneStart + offset));
+                }
+
+                // Ráfagas de viento en etapas avanzadas aumentan temporalmente la evaporación
+                const gustMultiplier = lvl.windGusts ? (1 + 0.45 * Math.max(0, Math.sin(game.time * 0.045))) : 1;
+                const fase = game.time % (30 * 60);
+                const calor = fase >= 20 * 60 && fase < 26 * 60;
+                if (fase === 20 * 60) showFloatingFeedback('🔥 ¡Ola de calor! El suelo se seca más rápido', 'bg-orange-600');
+                game.moisture -= lvl.drainSpeed * gustMultiplier * (calor ? 1.5 : 1);
+                if (game.time % (13 * 60) === 0) gotaDorada();
+                if (game.time === 50 * 60 || game.time === 100 * 60) gotaDorada('💚');
+                if (game.time === 120 * 60) showFloatingFeedback('⚡ ¡SPRINT FINAL! Aciertos al doble', 'bg-fuchsia-600');
+                if (game.time >= 150 * 60) endGame(false);
+
+                // Si la humedad llega a 0%, pierde una vida por estrés hídrico
+                if (game.moisture <= 0) {
+                    game.lives--;
+                    game.combo = 1;
+                    game.moisture = 65;
+                    showFloatingFeedback('🥀 ¡Estrés Hídrico! -1 Vida', 'bg-red-600');
+
+                    if (game.lives <= 0) {
+                        updateHUD();
+                        endGame(false);
+                    }
+                }
+
+                updateHUD();
+            }
+
+            drawScene();
+        }
+
+        window.onload = function() {
+            resizeCanvas();
+            gameLoop();
+        };
+    </script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+/* Competencia en varios dispositivos (sala por código, vía broker MQTT público) */
+(function () {
+  const DURACION = 150;
+  const $ = id => document.getElementById(id);
+  const yo = Math.random().toString(36).slice(2, 10);
+  let cli, sala = '', nombre = '', soyHost = false, ronda = '', jugando = false;
+  let miPuesto = -1;
+  let inicio = 0, timers = [], tabla = {}, hayHost = false, finRonda = false;
+
+  const caja = document.createElement('div');
+  caja.className = 'fixed inset-0 bg-emerald-950 flex items-center justify-center p-4 overflow-y-auto';
+  caja.style.zIndex = 70;
+  caja.innerHTML = `<div class="bg-white rounded-3xl max-w-md w-full p-6 text-center space-y-3 m-auto">
+    <h2 class="font-game text-3xl font-bold text-emerald-950">Competencia de riego</h2>
+    <div id="mp-menu" class="space-y-3">
+      <input id="mp-nombre" maxlength="14" placeholder="Tu nombre" class="w-full border-2 rounded-xl p-3">
+      <input id="mp-codigo" maxlength="5" placeholder="Código de sala" class="w-full border-2 rounded-xl p-3 uppercase">
+      <button id="mp-unir" class="w-full bg-emerald-600 text-white font-bold rounded-xl py-3">Unirme a la sala</button>
+      <button id="mp-crear" class="w-full bg-amber-400 text-amber-950 font-bold rounded-xl py-3">Crear sala (organizador)</button>
+      <button id="mp-solo" class="text-sm underline text-slate-500">Practicar solo</button>
+      <p class="text-xs text-slate-500">El organizador también compite si escribe su nombre.</p>
+    </div>
+    <div id="mp-sala" class="hidden space-y-3">
+      <p class="text-sm text-slate-500">Código de la sala</p>
+      <p id="mp-cod" class="font-game text-5xl font-bold tracking-widest text-emerald-700"></p>
+      <p id="mp-estado" class="text-sm font-bold text-slate-700"></p>
+      <ol id="mp-tabla" class="text-left space-y-1"></ol>
+      <button id="mp-iniciar" class="hidden w-full bg-emerald-600 text-white font-bold rounded-xl py-3">Iniciar competencia</button>
+    </div>
+    <button onclick="location.reload()" id="mp-salir" class="hidden text-sm font-bold underline text-slate-600">⬅️ Salir de la sala</button>
+    <p id="mp-error" class="text-sm text-red-600"></p>
+    <nav id="mp-nav" class="grid grid-cols-4 gap-2 text-center font-bold border-t pt-3"><a href="index.html" class="flex flex-col items-center gap-1 rounded-2xl py-2 bg-gradient-to-b from-emerald-800 to-emerald-950 text-emerald-50 shadow-md border border-emerald-600 hover:-translate-y-0.5 hover:from-emerald-700 transition"><span class="text-xl">🏠</span><span style="font-size:10px">Inicio</span></a><a href="catalogo.html" class="flex flex-col items-center gap-1 rounded-2xl py-2 bg-gradient-to-b from-emerald-800 to-emerald-950 text-emerald-50 shadow-md border border-emerald-600 hover:-translate-y-0.5 hover:from-emerald-700 transition"><span class="text-xl">📦</span><span style="font-size:10px">Catálogo</span></a><a href="cotizador.html" class="flex flex-col items-center gap-1 rounded-2xl py-2 bg-gradient-to-b from-emerald-800 to-emerald-950 text-emerald-50 shadow-md border border-emerald-600 hover:-translate-y-0.5 hover:from-emerald-700 transition"><span class="text-xl">🧮</span><span style="font-size:10px">Cotizador</span></a><a href="monitoreo.html" class="flex flex-col items-center gap-1 rounded-2xl py-2 bg-gradient-to-b from-emerald-800 to-emerald-950 text-emerald-50 shadow-md border border-emerald-600 hover:-translate-y-0.5 hover:from-emerald-700 transition"><span class="text-xl">📡</span><span style="font-size:10px">Monitoreo</span></a><a href="postventa.html" class="flex flex-col items-center gap-1 rounded-2xl py-2 bg-gradient-to-b from-emerald-800 to-emerald-950 text-emerald-50 shadow-md border border-emerald-600 hover:-translate-y-0.5 hover:from-emerald-700 transition"><span class="text-xl">🛠️</span><span style="font-size:10px">Postventa</span></a><a href="flujo_caja.html" class="flex flex-col items-center gap-1 rounded-2xl py-2 bg-gradient-to-b from-emerald-800 to-emerald-950 text-emerald-50 shadow-md border border-emerald-600 hover:-translate-y-0.5 hover:from-emerald-700 transition"><span class="text-xl">📈</span><span style="font-size:10px">Flujo de caja</span></a><a href="cultivos.html" class="flex flex-col items-center gap-1 rounded-2xl py-2 bg-gradient-to-b from-emerald-800 to-emerald-950 text-emerald-50 shadow-md border border-emerald-600 hover:-translate-y-0.5 hover:from-emerald-700 transition"><span class="text-xl">🌿</span><span style="font-size:10px">Cultivos</span></a></nav>
+  </div>`;
+  document.body.appendChild(caja);
+
+  const marcador = document.createElement('div');
+  marcador.className = 'hidden fixed bottom-2 left-2 bg-slate-950/90 text-white text-xs rounded-xl p-2 pointer-events-none';
+  marcador.style.zIndex = 60;
+  document.body.appendChild(marcador);
+
+  const tema = t => `agroriego/pulso/${sala}/${t}`;
+  const enviar = (t, obj, retain) => cli.publish(tema(t), obj ? JSON.stringify(obj) : '', { qos: 1, retain: !!retain });
+
+  function miEstado(listo) {
+    if (!nombre || !cli) return;
+    const d = { nombre, ronda, puntos: ronda ? game.score : 0, listo: !!listo,
+      t: ronda ? Math.round((Date.now() - inicio) / 1000) : 0 };
+    if (!listo && tabla[yo] && tabla[yo].listo && tabla[yo].ronda === ronda) return;
+    tabla[yo] = d;
+    enviar('p/' + yo, d, true);
+    pintar();
+  }
+
+  function orden() {
+    return Object.values(tabla).filter(p => !ronda || p.ronda === ronda)
+      .sort((a, b) => b.puntos - a.puntos || a.t - b.t);
+  }
+
+  function pintar() {
+    const lista = orden();
+    $('mp-tabla').replaceChildren(...lista.map((p, i) => {
+      const li = document.createElement('li');
+      li.className = 'flex justify-between bg-slate-100 rounded-lg px-3 py-2';
+      const a = document.createElement('span'), b = document.createElement('strong');
+      a.textContent = `${finRonda && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1 + '.'} ${p.nombre}`;
+      b.textContent = !ronda ? 'listo' : `${p.puntos} pts${p.listo ? '' : ' ⏳'}`;
+      li.append(a, b);
+      return li;
+    }));
+    const puesto = lista.findIndex(p => p === tabla[yo]);
+    if (jugando && lista.length > 1 && puesto >= 0 && puesto !== miPuesto) {
+      if (miPuesto >= 0) showFloatingFeedback(puesto < miPuesto ? `🚀 ¡Subiste al puesto ${puesto + 1}!` : `⚠️ Te pasaron: puesto ${puesto + 1}`, puesto < miPuesto ? 'bg-emerald-600' : 'bg-slate-800');
+      miPuesto = puesto;
+    }
+    marcador.textContent = '';
+    lista.slice(0, 3).forEach((p, i) => {
+      const d = document.createElement('div');
+      d.textContent = `${i + 1}. ${p.nombre}: ${p.puntos}`;
+      marcador.appendChild(d);
+    });
+    if (ronda && !jugando && !finRonda && lista.length && lista.every(p => p.listo)) cerrar();
+    if (finRonda && lista[0]) $('mp-estado').textContent = `Ganó ${lista[0].nombre} con ${lista[0].puntos} puntos`;
+    else if (!ronda) $('mp-estado').textContent = soyHost ? `Jugadores: ${lista.length}` :
+      hayHost ? 'Conectado. Espera a que inicie el organizador.' : 'Buscando la sala. Revisa el código.';
+  }
+
+  function cerrar() {
+    if (!finRonda) confeti();
+    finRonda = true;
+    $('mp-iniciar').textContent = 'Nueva ronda';
+    $('mp-iniciar').disabled = false;
+    pintar();
+  }
+
+  function comenzar(id) {
+    timers.forEach(clearTimeout); timers.forEach(clearInterval); timers = [];
+    ronda = id; finRonda = false; miPuesto = -1; jugando = !!nombre; game.running = false;
+    Object.keys(tabla).forEach(k => tabla[k] = { ...tabla[k], ronda: id, puntos: 0, listo: false });
+    $('mp-iniciar').disabled = true;
+    let n = 3;
+    caja.classList.remove('hidden');
+    $('modal-start').classList.add('hidden');
+    $('modal-gameover').classList.add('hidden');
+    $('mp-estado').textContent = 'Comienza en 3...';
+    const cuenta = setInterval(() => {
+      if (--n > 0) return void ($('mp-estado').textContent = `Comienza en ${n}...`);
+      clearInterval(cuenta);
+      inicio = Date.now();
+      $('mp-estado').textContent = 'Competencia en curso';
+      if (jugando) {
+        caja.classList.add('hidden');
+        marcador.classList.remove('hidden');
+        startPulseGame();
+        timers.push(setInterval(() => jugando && miEstado(false), 1000));
+        timers.push(setTimeout(() => jugando && endGame(false), DURACION * 1000));
+      }
+      // Si alguien se desconecta, la ronda igual se cierra
+      timers.push(setTimeout(cerrar, (DURACION + 6) * 1000));
+    }, 1000);
+    timers.push(cuenta);
+  }
+
+  const terminarOriginal = window.endGame;
+  window.endGame = function (completo) {
+    terminarOriginal(completo);
+    if (!completo && game.lives > 0) $('go-title').textContent = '¡Se acabó el tiempo!';
+    if (!jugando) return;
+    jugando = false;
+    miEstado(true);
+    $('modal-gameover').classList.add('hidden');
+    marcador.classList.add('hidden');
+    caja.classList.remove('hidden');
+    if (!finRonda) $('mp-estado').textContent = `Terminaste con ${game.score} puntos. Esperando a los demás...`;
+    pintar();
+  };
+
+  function entrar(crear) {
+    nombre = $('mp-nombre').value.trim();
+    sala = crear ? Math.random().toString(36).slice(2, 7).toUpperCase() : $('mp-codigo').value.trim().toUpperCase();
+    soyHost = crear;
+    if (!crear && (!nombre || sala.length !== 5)) return $('mp-error').textContent = 'Escribe tu nombre y el código de 5 caracteres.';
+    if (!window.mqtt) return $('mp-error').textContent = 'No cargó la conexión. Revisa tu internet y recarga.';
+    $('mp-error').textContent = 'Conectando...';
+    const miTema = crear ? 'host' : 'p/' + yo;
+    cli = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { will: { topic: tema(miTema), payload: '', qos: 1, retain: true } });
+    cli.on('connect', () => {
+      $('mp-error').textContent = '';
+      $('mp-menu').classList.add('hidden');
+      $('mp-sala').classList.remove('hidden');
+      $('mp-salir').classList.remove('hidden');
+      $('mp-cod').textContent = sala;
+      $('mp-nav').querySelectorAll('a').forEach(a => a.target = '_blank');
+      $('mp-iniciar').classList.toggle('hidden', !soyHost);
+      cli.subscribe(tema('#'), { qos: 1 });
+      if (soyHost) enviar('host', { ok: true }, true);
+      miEstado(tabla[yo] && tabla[yo].listo);
+      pintar();
+    });
+    cli.on('error', () => $('mp-error').textContent = 'Error de conexión. Intenta con otra red.');
+    cli.on('message', (topic, msg) => {
+      const t = topic.slice(tema('').length);
+      let d = null;
+      try { d = msg.length ? JSON.parse(msg.toString()) : null; } catch (e) { return; }
+      if (t === 'host') hayHost = !!d;
+      else if (t === 'start' && d && !soyHost) comenzar(d.ronda);
+      else if (t.startsWith('p/')) {
+        const id = t.slice(2);
+        if (id === yo) return;
+        if (d) tabla[id] = { nombre: String(d.nombre).slice(0, 14), puntos: Number(d.puntos) || 0, ronda: d.ronda, listo: !!d.listo, t: Number(d.t) || 0 };
+        else if (!ronda) delete tabla[id];
+      }
+      pintar();
+    });
+  }
+
+  $('mp-unir').onclick = () => entrar(false);
+  $('mp-crear').onclick = () => entrar(true);
+  $('mp-solo').onclick = () => caja.classList.add('hidden');
+  $('mp-iniciar').onclick = () => {
+    const id = String(Date.now());
+    enviar('start', { ronda: id });
+    comenzar(id);
+  };
+})();
+</script>
+
+<style>
+  .mp-fondo { background: linear-gradient(135deg, #022c22, #065f46, #0369a1, #6d28d9) !important; background-size: 300% 300% !important; animation: mpFondo 10s ease infinite; }
+  @keyframes mpFondo { 50% { background-position: 100% 100%; } }
+  .mp-cuenta { font-size: 3rem; color: #c026d3 !important; }
+  @media (prefers-reduced-motion: reduce) { .mp-fondo { animation: none; } }
+</style>
+<script>
+(function () {
+  const reglas = [
+    ['🎯', 'Riega cuando la aguja esté en la zona dorada. En el centro ganas 50% más.'],
+    ['🌊', 'Si riegas antes de tiempo pierdes 40 puntos.'],
+    ['🥀', 'Si la humedad llega a 0% pierdes una vida. Tienes 3.'],
+    ['🔥', 'Con 4 aciertos seguidos entras en modo fiebre: puntos dobles.'],
+    ['💛', 'La gota dorada vale 250 puntos. ¡Tócala rápido!'],
+    ['💚', 'El corazón verde recupera una vida.'],
+    ['☀️', 'Cada 30 segundos hay una ola de calor.'],
+    ['⚡', 'En los últimos 30 segundos los aciertos valen el doble.'],
+    ['🏆', 'Dura 2:30. Gana quien tenga más puntos.']
+  ];
+  const capa = document.createElement('div');
+  capa.id = 'mp-reglas';
+  capa.className = 'mp-fondo fixed inset-0 overflow-y-auto flex p-4';
+  capa.style.zIndex = 75;
+  capa.innerHTML = '<div class="bg-white rounded-3xl max-w-md w-full m-auto p-5 border-4 border-amber-400 shadow-2xl"><h2 class="font-game text-3xl font-bold text-center text-emerald-950 mb-3">📜 Reglas del juego</h2><ul class="space-y-2 text-sm text-slate-800">' +
+    reglas.map(r => `<li class="flex gap-3 bg-emerald-50 rounded-xl p-2"><span class="text-xl">${r[0]}</span><span>${r[1]}</span></li>`).join('') +
+    '</ul><button class="mt-4 w-full bg-amber-400 text-amber-950 font-game font-bold text-xl rounded-2xl py-3 border-b-4 border-amber-600">¡Entendido, a jugar!</button></div>';
+  document.body.appendChild(capa);
+  capa.querySelector('button').onclick = () => capa.classList.add('hidden');
+
+  // El modo práctica muestra exactamente las mismas reglas
+  const inicio = document.getElementById('modal-start');
+  inicio.querySelector('.bg-slate-50').replaceChildren(capa.querySelector('ul').cloneNode(true));
+  inicio.classList.replace('items-center', 'items-start');
+  inicio.classList.add('overflow-y-auto');
+  inicio.firstElementChild.classList.add('my-auto');
+
+  const ver = document.createElement('button');
+  ver.className = 'text-sm font-bold underline text-emerald-700';
+  ver.textContent = '📜 Ver reglas';
+  ver.onclick = () => capa.classList.remove('hidden');
+  const estado = document.getElementById('mp-estado');
+  document.getElementById('mp-error').before(ver);
+  document.getElementById('mp-nav').closest('.fixed').classList.add('mp-fondo');
+
+  new MutationObserver(() => {
+    const cuenta = estado.textContent.startsWith('Comienza');
+    estado.classList.toggle('mp-cuenta', cuenta);
+    if (cuenta) capa.classList.add('hidden');
+  }).observe(estado, { childList: true });
+})();
+</script>
+</body>
+</html>

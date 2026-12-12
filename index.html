@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio y Carátula | Sistema de Riego Automatizado - Caranavi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(145deg, #022c22 0%, #064e3b 45%, #0c4a6e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Barra de navegación horizontal limpia y adaptable en móvil y escritorio */
+        .nav-scroll {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .nav-pill-active {
+            background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.55);
+        }
+        /* Superficies con transparencia equilibrada (glassmorphism luminoso) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.80);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.90);
+            transform: translateY(-5px);
+        }
+        /* Animaciones ambientales suaves de fondo y movimiento orgánico */
+        @keyframes aurora-float {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(24px, -18px) scale(1.07); }
+        }
+        @keyframes aurora-float-reverse {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(-22px, 16px) scale(1.06); }
+        }
+        @keyframes gentle-bob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .aurora-orb-1 {
+            animation: aurora-float 11s ease-in-out infinite;
+        }
+        .aurora-orb-2 {
+            animation: aurora-float-reverse 13s ease-in-out infinite;
+        }
+        .animate-bob {
+            animation: gentle-bob 3.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950 relative">
+
+    <!-- Orbes luminosos animados de fondo para dar profundidad detrás de las transparencias -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="aurora-orb-1 absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="aurora-orb-2 absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-sky-400/20 blur-3xl"></div>
+        <div class="aurora-orb-1 absolute bottom-0 left-1/3 w-80 h-80 rounded-full bg-teal-300/15 blur-3xl"></div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR ESTÉTICA Y RESPONSIVA (MÓVIL + LAPTOP)       -->
+    <!-- ========================================================================= -->
+    <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+
+            <!-- Identidad del Proyecto + Botón Menú Móvil -->
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-2.5 group">
+                    <div class="animate-bob w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-slate-950 shadow-md shrink-0 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                            <path d="M12 11v6"></path>
+                            <path d="M9.5 14.5L12 17l2.5-2.5"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-extrabold tracking-widest uppercase text-emerald-300 leading-none">
+                            Caranavi • Bolivia
+                        </span>
+                        <span class="font-display text-base sm:text-lg font-bold text-white tracking-tight">
+                            AgroRiego Inteligente
+                        </span>
+                    </div>
+                </a>
+
+                <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()"
+                    class="lg:hidden inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 transition cursor-pointer">
+                    <span>Secciones</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Pestañas de Navegación Ordenadas por Página -->
+            <nav id="main-nav-links" class="hidden lg:flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5 bg-white/5 lg:bg-slate-900/85 p-1.5 rounded-2xl border border-white/10 nav-scroll overflow-x-auto">
+                <a href="index.html"
+                    class="nav-pill-active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Inicio / Carátula</span>
+                </a>
+                <a href="catalogo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📦</span>
+                    <span>Catálogo y Kits</span>
+                </a>
+                <a href="cotizador.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🧮</span>
+                    <span>Cotizador</span>
+                </a>
+                <a href="monitoreo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📡</span>
+                    <span>Monitoreo Vivo</span>
+                </a>
+                <a href="postventa.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🛠️</span>
+                    <span>Postventa</span>
+                </a>
+                <a href="flujo_caja.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📈</span>
+                    <span>Flujo de Caja</span>
+                </a>
+                <a href="cultivos.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🌿</span>
+                    <span>Cultivos y Clima</span>
+                </a>
+                <a href="juego.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-400/15 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🎮</span>
+                    <span>Aprende Jugando</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- CONTENIDO PRINCIPAL: CARÁTULA ACADÉMICA + ESCENA INTERACTIVA EN VIVO     -->
+    <!-- ========================================================================= -->
+    <main class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 flex flex-col gap-6 sm:gap-8">
+
+        <!-- HERO DE LA CARÁTULA + ANIMACIÓN DE PLANTAS Y SENSORES EN CAMPO -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+
+            <!-- Columna Izquierda: Portada Institucional Estática y Título del Proyecto (7 cols) -->
+            <div class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-8 shadow-2xl border border-white/50 border-t-4 border-t-amber-400 flex flex-col justify-between gap-5">
+                <div class="space-y-4">
+                    <!-- Encabezado Universitario -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-300/60">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-900">
+                                Universidad Mayor de San Andrés
+                            </span>
+                        </div>
+                        <span class="bg-amber-100/90 text-amber-950 text-[11px] font-extrabold px-3 py-1 rounded-full border border-amber-300/70">
+                            Gestión 2026 • Caranavi, La Paz
+                        </span>
+                    </div>
+
+                    <!-- Título del Proyecto -->
+                    <div class="space-y-2.5">
+                        <h1 class="font-display text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
+                            Implementación de un Sistema de Riego Automatizado por Goteo con Sensores de Humedad en Parcelas Agrícolas de Caranavi
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            Solución modular de agricultura de precisión diseñada para optimizar el consumo hídrico en cultivos de café, cítricos, cacao y viveros en los Yungas de La Paz.
+                        </p>
+                    </div>
+
+                    <!-- Datos Académicos Fijos -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div class="bg-white/65 border border-white/80 rounded-2xl p-3.5 shadow-sm">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Universidad</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
+                                Universidad Mayor de San Andrés
+                            </p>
+                        </div>
+                        <div class="bg-white/65 border border-white/80 rounded-2xl p-3.5 shadow-sm">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Carrera</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
+                                Carrera de Administración de Empresas
+                            </p>
+                        </div>
+                        <div class="bg-emerald-50/75 border border-emerald-200/80 rounded-2xl p-3.5 shadow-sm">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Docente</p>
+                            <p class="text-xs sm:text-sm font-bold text-emerald-950 mt-0.5">
+                                M.Sc. Carlos Eduardo Valenti Morales
+                            </p>
+                        </div>
+                        <div class="bg-sky-50/75 border border-sky-200/80 rounded-2xl p-3.5 shadow-sm">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Asignatura</p>
+                            <p class="text-xs sm:text-sm font-bold text-sky-950 mt-0.5">
+                                Preparación y Evaluación de Proyectos
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Único de Exploración de la Plataforma -->
+                <div class="pt-2 border-t border-slate-300/60">
+                    <a href="catalogo.html"
+                        class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 hover:from-emerald-700 hover:via-teal-700 hover:to-sky-700 text-white font-display text-base sm:text-lg py-3.5 px-6 rounded-2xl shadow-lg hover:shadow-emerald-500/30 transition transform hover:-translate-y-0.5 text-center flex items-center justify-center gap-2">
+                        <span>Explorar Plataforma del Proyecto</span>
+                        <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Escena Animada en Vivo de Plantas, Sensores y Goteo (5 cols) -->
+            <div class="lg:col-span-5 bg-slate-950/90 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-emerald-400/50 overflow-hidden flex flex-col justify-between">
+                <div class="px-4 py-3 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                            Ecosistema Sensorizado en Vivo
+                        </span>
+                    </div>
+                    <button type="button" onclick="triggerDemoIrrigation()"
+                        class="bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 text-[11px] font-bold px-2.5 py-1 rounded-xl transition cursor-pointer">
+                        💧 Activar Pulso
+                    </button>
+                </div>
+
+                <!-- Lienzo Animado con Plantas de Caranavi, Raíces, Sensores, Brisa y Gotas -->
+                <div class="relative w-full h-[270px] sm:h-[310px] lg:flex-1">
+                    <canvas id="coverEcosystemCanvas"></canvas>
+                </div>
+
+                <!-- Resumen de Telemetría Decorativa -->
+                <div class="bg-slate-900/95 px-4 py-3 border-t border-white/10 grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-white/5 rounded-xl p-2">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Humedad Suelo</p>
+                        <p id="demo-moisture-readout" class="font-display text-base sm:text-lg font-bold text-emerald-400">64%</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-2">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Ahorro Agua</p>
+                        <p class="font-display text-base sm:text-lg font-bold text-sky-400">~52%</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-2">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Unidad Base</p>
+                        <p class="font-display text-base sm:text-lg font-bold text-amber-300">0,25 ha</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN DE 6 INTEGRANTES DEL EQUIPO (SOLO NOMBRES)                    -->
+        <!-- ===================================================================== -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50">
+            <div class="mb-5">
+                <span class="bg-emerald-100/90 text-emerald-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase border border-emerald-300/60">
+                    Equipo Responsable del Proyecto
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                    Integrantes del Grupo
+                </h2>
+            </div>
+
+            <!-- Cuadrícula limpia de 6 integrantes (solo nombre, sin cargos) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                <div class="bg-white/70 hover:bg-white/90 border border-white/80 hover:border-emerald-300 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm transition transform hover:-translate-y-0.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-display font-bold text-base flex items-center justify-center shadow shrink-0">
+                        01
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Integrante 1</p>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Avalos Yujra Beimar Brandon</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white/70 hover:bg-white/90 border border-white/80 hover:border-sky-300 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm transition transform hover:-translate-y-0.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white font-display font-bold text-base flex items-center justify-center shadow shrink-0">
+                        02
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Integrante 2</p>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Castro Mendoza Stephanie Olivia</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white/70 hover:bg-white/90 border border-white/80 hover:border-amber-300 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm transition transform hover:-translate-y-0.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-display font-bold text-base flex items-center justify-center shadow shrink-0">
+                        03
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Integrante 3</p>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Farfan Choque Nicol Priscila </h3>
+                    </div>
+                </div>
+
+                <div class="bg-white/70 hover:bg-white/90 border border-white/80 hover:border-teal-300 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm transition transform hover:-translate-y-0.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white font-display font-bold text-base flex items-center justify-center shadow shrink-0">
+                        04
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-teal-800">Integrante 4</p>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Quilla Mayta Vania Dubeysa</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white/70 hover:bg-white/90 border border-white/80 hover:border-indigo-300 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm transition transform hover:-translate-y-0.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-display font-bold text-base flex items-center justify-center shadow shrink-0">
+                        05
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">Integrante 5</p>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Quispe Quino Sharol Lorena</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white/70 hover:bg-white/90 border border-white/80 hover:border-rose-300 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm transition transform hover:-translate-y-0.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white font-display font-bold text-base flex items-center justify-center shadow shrink-0">
+                        06
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-800">Integrante 6</p>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Torrez Suri Luz Carla</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MAPA GUÍA DE PESTAÑAS DE LA PLATAFORMA (ACCESO DIRECTO POR MÓDULO)    -->
+        <!-- ===================================================================== -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-white px-1">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Arquitectura de la Plataforma</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold">
+                        Guía de Módulos y Pestañas del Sistema
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-emerald-100 max-w-md">
+                    Navega directamente a cada módulo independiente desarrollado para el proyecto en Caranavi.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Módulo 1: Catálogo -->
+                <a href="catalogo.html" class="group glass-card rounded-3xl p-5 shadow-xl border border-white/50 hover:border-emerald-400 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-11 h-11 rounded-2xl bg-emerald-100/90 text-emerald-700 flex items-center justify-center text-xl">📦</span>
+                            <span class="text-[11px] font-extrabold text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-full">Pestaña 1</span>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition">Catálogo y Kits Modulares</h3>
+                        <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                            Fichas técnicas del kit base de 0,25 ha (Bs 12.500), componentes hidráulicos y filtros por cultivo.
+                        </p>
+                    </div>
+                    <span class="text-xs font-extrabold text-emerald-800 flex items-center gap-1">Abrir módulo <span>→</span></span>
+                </a>
+
+                <!-- Módulo 2: Cotizador -->
+                <a href="cotizador.html" class="group glass-card rounded-3xl p-5 shadow-xl border border-white/50 hover:border-sky-400 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-11 h-11 rounded-2xl bg-sky-100/90 text-sky-700 flex items-center justify-center text-xl">🧮</span>
+                            <span class="text-[11px] font-extrabold text-sky-800 bg-sky-100/80 px-2.5 py-1 rounded-full">Pestaña 2</span>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-slate-900 group-hover:text-sky-700 transition">Cotizador Interactivo</h3>
+                        <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                            Cálculo de presupuesto según hectáreas, pendiente, bomba opcional, cuotas 50%/50% y ahorro hídrico.
+                        </p>
+                    </div>
+                    <span class="text-xs font-extrabold text-sky-800 flex items-center gap-1">Abrir módulo <span>→</span></span>
+                </a>
+
+                <!-- Módulo 3: Monitoreo en Vivo -->
+                <a href="monitoreo.html" class="group glass-card rounded-3xl p-5 shadow-xl border border-white/50 hover:border-teal-400 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-11 h-11 rounded-2xl bg-teal-100/90 text-teal-700 flex items-center justify-center text-xl">📡</span>
+                            <span class="text-[11px] font-extrabold text-teal-800 bg-teal-100/80 px-2.5 py-1 rounded-full">Pestaña 3</span>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-slate-900 group-hover:text-teal-700 transition">Monitoreo en Vivo</h3>
+                        <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                            Telemetría en tiempo real, semáforo de campo y control automático/manual de electroválvulas 24 V.
+                        </p>
+                    </div>
+                    <span class="text-xs font-extrabold text-teal-800 flex items-center gap-1">Abrir módulo <span>→</span></span>
+                </a>
+
+                <!-- Módulo 4: Asistencia Postventa -->
+                <a href="postventa.html" class="group glass-card rounded-3xl p-5 shadow-xl border border-white/50 hover:border-amber-400 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-11 h-11 rounded-2xl bg-amber-100/90 text-amber-700 flex items-center justify-center text-xl">🛠️</span>
+                            <span class="text-[11px] font-extrabold text-amber-900 bg-amber-100/80 px-2.5 py-1 rounded-full">Pestaña 4</span>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-slate-900 group-hover:text-amber-700 transition">Asistencia Postventa</h3>
+                        <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                            Planes de mantenimiento preventivo, garantía de 6 meses y registro de órdenes técnicas en Caranavi.
+                        </p>
+                    </div>
+                    <span class="text-xs font-extrabold text-amber-800 flex items-center gap-1">Abrir módulo <span>→</span></span>
+                </a>
+
+                <!-- Módulo 5: Flujo de Caja -->
+                <a href="flujo_caja.html" class="group glass-card rounded-3xl p-5 shadow-xl border border-white/50 hover:border-indigo-400 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-11 h-11 rounded-2xl bg-indigo-100/90 text-indigo-700 flex items-center justify-center text-xl">📈</span>
+                            <span class="text-[11px] font-extrabold text-indigo-800 bg-indigo-100/80 px-2.5 py-1 rounded-full">Pestaña 5</span>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-slate-900 group-hover:text-indigo-700 transition">Flujo de Caja Proyectado</h3>
+                        <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                            Gráficos dinámicos de retorno de inversión, ahorro operativo mensual y punto de equilibrio.
+                        </p>
+                    </div>
+                    <span class="text-xs font-extrabold text-indigo-800 flex items-center gap-1">Abrir módulo <span>→</span></span>
+                </a>
+
+                <!-- Módulo 6: Cultivos, Clima y Cámara -->
+                <a href="cultivos.html" class="group glass-card rounded-3xl p-5 shadow-xl border border-white/50 hover:border-cyan-400 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-11 h-11 rounded-2xl bg-cyan-100/90 text-cyan-700 flex items-center justify-center text-xl">🌿</span>
+                            <span class="text-[11px] font-extrabold text-cyan-800 bg-cyan-100/80 px-2.5 py-1 rounded-full">Pestaña 6</span>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-slate-900 group-hover:text-cyan-700 transition">Cultivos, Clima y Cámara</h3>
+                        <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                            Clima actual en Caranavi, enciclopedia agrícola y escáner visual de plantas con cámara.
+                        </p>
+                    </div>
+                    <span class="text-xs font-extrabold text-cyan-800 flex items-center gap-1">Abrir módulo <span>→</span></span>
+                </a>
+
+                <!-- Módulo 7: Aprende Jugando (Destacado al final) -->
+                <a href="juego.html" class="sm:col-span-2 group bg-gradient-to-r from-amber-400/95 via-orange-400/95 to-rose-500/95 backdrop-blur-md text-white rounded-3xl p-5 shadow-xl border-2 border-white/40 hover:-translate-y-1 transition flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-11 h-11 rounded-2xl bg-white/25 text-white flex items-center justify-center text-2xl">🎮</span>
+                            <span class="text-[11px] font-extrabold bg-black/25 px-3 py-1 rounded-full uppercase">Pestaña Final • Gamificación</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold">Aprende Jugando: Simulador Interactivo de Riego</h3>
+                        <p class="text-xs sm:text-sm text-white/95 mt-1 leading-relaxed">
+                            Experimenta de forma práctica cómo los sensores capacitivos y el goteo salvan cultivos frente al calor y la sequía en Caranavi.
+                        </p>
+                    </div>
+                    <span class="text-xs font-extrabold bg-slate-950/30 self-start px-3.5 py-1.5 rounded-xl">Ir a la pestaña de juego →</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =====================================================================
+        // MENÚ MÓVIL RESPONSIVO
+        // =====================================================================
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-nav-links');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        // =====================================================================
+        // ESCENA ANIMADA EN CANVAS: PLANTAS MOVIÉNDOSE, BRISA, SENSORES Y GOTEO
+        // =====================================================================
+        const canvas = document.getElementById('coverEcosystemCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const ecoState = {
+            time: 0,
+            moisture: 64,
+            irrigating: false,
+            irrigationTimer: 0,
+            drops: [],
+            pollen: Array.from({ length: 16 }, () => ({
+                x: Math.random() * 420,
+                y: Math.random() * 200,
+                vx: 0.35 + Math.random() * 0.45,
+                r: 1.5 + Math.random() * 1.8
+            })),
+            birds: [
+                { x: 40, y: 42, speed: 0.7 },
+                { x: 210, y: 62, speed: 0.55 }
+            ]
+        };
+
+        function resizeEcoCanvas() {
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeEcoCanvas);
+
+        function triggerDemoIrrigation() {
+            ecoState.irrigating = true;
+            ecoState.irrigationTimer = 140;
+        }
+
+        function drawEcosystemScene() {
+            const w = canvas.width;
+            const h = canvas.height;
+            if (!w || !h) return;
+
+            ecoState.time++;
+
+            // Ciclo suave de humedad y pulso automático
+            if (ecoState.irrigating) {
+                ecoState.moisture = Math.min(76, ecoState.moisture + 0.08);
+                ecoState.irrigationTimer--;
+                if (ecoState.irrigationTimer <= 0) ecoState.irrigating = false;
+            } else {
+                ecoState.moisture = Math.max(46, ecoState.moisture - 0.025);
+                if (ecoState.moisture <= 47) {
+                    ecoState.irrigating = true;
+                    ecoState.irrigationTimer = 130;
+                }
+            }
+
+            if (ecoState.time % 12 === 0) {
+                document.getElementById('demo-moisture-readout').textContent = `${Math.round(ecoState.moisture)}%`;
+            }
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Cielo tropical degradado
+            const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+            sky.addColorStop(0, '#020617');
+            sky.addColorStop(1, '#064e3b');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+
+            // Aves suavemente volando en los Yungas
+            ctx.strokeStyle = 'rgba(167, 243, 208, 0.65)';
+            ctx.lineWidth = 1.6;
+            ecoState.birds.forEach(b => {
+                b.x += b.speed;
+                if (b.x > w + 25) b.x = -25;
+                const wing = Math.sin(ecoState.time * 0.14 + b.y) * 4;
+                ctx.beginPath();
+                ctx.moveTo(b.x - 7, b.y + wing);
+                ctx.quadraticCurveTo(b.x - 3, b.y - 3, b.x, b.y);
+                ctx.quadraticCurveTo(b.x + 3, b.y - 3, b.x + 7, b.y + wing);
+                ctx.stroke();
+            });
+
+            // Partículas de brisa / luz flotando en el aire
+            ecoState.pollen.forEach(p => {
+                p.x += p.vx;
+                p.y += Math.sin(ecoState.time * 0.03 + p.x * 0.02) * 0.25;
+                if (p.x > w) p.x = 0;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(253, 230, 138, 0.38)';
+                ctx.fill();
+            });
+
+            // Montañas suaves de los Yungas al fondo
+            ctx.fillStyle = '#065f46';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.66);
+            ctx.lineTo(w * 0.28, h * 0.44);
+            ctx.lineTo(w * 0.58, h * 0.58);
+            ctx.lineTo(w * 0.85, h * 0.40);
+            ctx.lineTo(w, h * 0.54);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.fill();
+
+            // Suelo y subsuelo
+            const groundY = h * 0.66;
+            const soilGrad = ctx.createLinearGradient(0, groundY, 0, h);
+            soilGrad.addColorStop(0, '#451a03');
+            soilGrad.addColorStop(1, '#1c1917');
+            ctx.fillStyle = soilGrad;
+            ctx.fillRect(0, groundY, w, h - groundY);
+
+            // Línea de césped brillante
+            ctx.fillStyle = '#10b981';
+            ctx.fillRect(0, groundY - 4, w, 8);
+
+            // Manguera de goteo horizontal sobre el suelo
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(w * 0.08, groundY - 10, w * 0.84, 5);
+
+            // Dibujar 3 plantas con balanceo suave por la brisa
+            const plantPositions = [w * 0.24, w * 0.50, w * 0.76];
+            plantPositions.forEach((px, idx) => {
+                const sway = Math.sin(ecoState.time * 0.045 + idx * 1.4) * 6;
+
+                // Raíces bajo tierra con pulso hidratante
+                ctx.strokeStyle = ecoState.irrigating ? '#38bdf8' : '#a8a29e';
+                ctx.lineWidth = 2.5;
+                [-14, 0, 14].forEach(rx => {
+                    ctx.beginPath();
+                    ctx.moveTo(px, groundY + 4);
+                    ctx.quadraticCurveTo(px + rx * 0.5, groundY + 24, px + rx + sway * 0.4, groundY + 42);
+                    ctx.stroke();
+                });
+
+                // Tallo y hojas que se mecen
+                ctx.save();
+                ctx.translate(px, groundY - 4);
+                ctx.rotate(sway * 0.015);
+
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(-3, -46, 6, 46);
+
+                // Hojas
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.ellipse(-14, -28, 15, 7, -0.45, 0, Math.PI * 2);
+                ctx.ellipse(14, -34, 15, 7, 0.45, 0, Math.PI * 2);
+                ctx.ellipse(0, -50, 17, 11, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Frutos rojos/naranjas de Caranavi
+                ctx.fillStyle = idx === 1 ? '#f97316' : '#ef4444';
+                ctx.beginPath();
+                ctx.arc(-8, -32, 3.5, 0, Math.PI * 2);
+                ctx.arc(9, -38, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Gotero azul
+                ctx.fillStyle = '#0ea5e9';
+                ctx.fillRect(px - 16, groundY - 12, 8, 8);
+
+                if (ecoState.irrigating && ecoState.time % 14 === idx * 4) {
+                    ecoState.drops.push({
+                        x: px - 12,
+                        y: groundY - 4,
+                        vy: 2.2
+                    });
+                }
+            });
+
+            // Sensor Capacitivo Central con ondas inalámbricas animadas
+            const sensorX = w * 0.63;
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(sensorX - 2, groundY - 2, 4, 38);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(sensorX - 12, groundY - 34, 24, 32, 5);
+            ctx.fill();
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // LED del sensor
+            ctx.beginPath();
+            ctx.arc(sensorX, groundY - 20, 4, 0, Math.PI * 2);
+            ctx.fillStyle = ecoState.irrigating ? '#38bdf8' : '#34d399';
+            ctx.fill();
+
+            // Ondas de telemetría saliendo del sensor
+            const waveProgress = (ecoState.time % 70) / 70;
+            ctx.beginPath();
+            ctx.arc(sensorX, groundY - 34, 10 + waveProgress * 36, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.strokeStyle = `rgba(52, 211, 153, ${1 - waveProgress})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Animar gotas de agua
+            for (let i = ecoState.drops.length - 1; i >= 0; i--) {
+                const d = ecoState.drops[i];
+                d.y += d.vy;
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fill();
+                if (d.y > groundY + 18) ecoState.drops.splice(i, 1);
+            }
+
+            requestAnimationFrame(drawEcosystemScene);
+        }
+
+        window.onload = function() {
+            resizeEcoCanvas();
+            drawEcosystemScene();
+        };
+    </script>
+</body>
+</html>

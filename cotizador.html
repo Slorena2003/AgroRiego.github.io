@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador de Riego Automatizado | Sistema Inteligente - Caranavi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(145deg, #022c22 0%, #064e3b 45%, #0c4a6e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Barra de navegación adaptable sin desbordamiento horizontal */
+        .nav-scroll {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .nav-pill-active {
+            background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.55);
+        }
+        /* Superficies translúcidas luminosas */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.94);
+            transform: translateY(-4px);
+        }
+        /* Slider personalizado */
+        input[type="range"].custom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981 0%, #0ea5e9 100%);
+            outline: none;
+        }
+        input[type="range"].custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #047857;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+        /* Orbes ambientales suaves */
+        @keyframes aurora-float {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(22px, -16px) scale(1.06); }
+        }
+        .aurora-orb {
+            animation: aurora-float 12s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950 relative flex flex-col justify-between min-h-screen">
+
+    <!-- Orbes decorativos de fondo -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="aurora-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="aurora-orb absolute top-1/2 -right-24 w-96 h-96 rounded-full bg-sky-400/20 blur-3xl"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR CON TODAS LAS PESTAÑAS                   -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+
+            <!-- Marca + Botón Móvil -->
+            <div class="flex items-center justify-between min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-slate-950 shadow-md shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                            <path d="M12 11v6"></path>
+                            <path d="M9.5 14.5L12 17l2.5-2.5"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-extrabold tracking-widest uppercase text-emerald-300 leading-none truncate">
+                            Caranavi • Bolivia
+                        </span>
+                        <span class="font-display text-base sm:text-lg font-bold text-white tracking-tight truncate block">
+                            AgroRiego Inteligente
+                        </span>
+                    </div>
+                </a>
+
+                <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()"
+                    class="lg:hidden inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 transition cursor-pointer shrink-0">
+                    <span>Pestañas</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Pestañas de Navegación -->
+            <nav id="main-nav-links" class="hidden lg:flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5 bg-white/5 lg:bg-slate-900/85 p-1.5 rounded-2xl border border-white/10 nav-scroll overflow-x-auto max-w-full">
+                <a href="index.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Inicio / Carátula</span>
+                </a>
+                <a href="catalogo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📦</span>
+                    <span>Catálogo y Kits</span>
+                </a>
+                <a href="cotizador.html"
+                    class="nav-pill-active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🧮</span>
+                    <span>Cotizador</span>
+                </a>
+                <a href="monitoreo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📡</span>
+                    <span>Monitoreo Vivo</span>
+                </a>
+                <a href="postventa.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🛠️</span>
+                    <span>Postventa</span>
+                </a>
+                <a href="flujo_caja.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📈</span>
+                    <span>Flujo de Caja</span>
+                </a>
+                <a href="cultivos.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🌿</span>
+                    <span>Cultivos y Clima</span>
+                </a>
+                <a href="juego.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-400/15 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🎮</span>
+                    <span>Aprende Jugando</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENIDO PRINCIPAL DEL COTIZADOR                                     -->
+    <!-- ===================================================================== -->
+    <main class="relative z-10 max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-7 flex flex-col gap-6">
+
+        <!-- HERO SUPERIOR + PERFILES RÁPIDOS + TARJETA DE CULTIVO ACTIVO -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50 border-t-4 border-t-emerald-400 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-7 space-y-3 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-3 py-1 rounded-full border border-emerald-300/70">
+                        Simulador Técnico y Financiero • Caranavi
+                    </span>
+                    <span class="bg-sky-100 text-sky-900 text-[11px] font-extrabold px-3 py-1 rounded-full border border-sky-300/70">
+                        Interpretación en Tiempo Real
+                    </span>
+                </div>
+
+                <h1 class="font-display text-2xl sm:text-4xl font-bold text-slate-900 leading-tight break-words">
+                    Cotizador Inteligente de Riego Automatizado
+                </h1>
+
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Ajusta la superficie, el cultivo, la topografía del terreno, la fuente de agua y la modalidad. El sistema estima el presupuesto referencial, dimensiona materiales y explica qué significa cada elección en una parcela real de Caranavi.
+                </p>
+
+                <!-- Perfiles Rápidos -->
+                <div class="pt-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Perfiles Rápidos de Parcela:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applyPreset('cafe_ladera')"
+                            class="bg-white/90 hover:bg-emerald-50 text-slate-800 border border-slate-200 hover:border-emerald-400 font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                            🍒 Café en Ladera (0,25 ha)
+                        </button>
+                        <button type="button" onclick="applyPreset('citricos_bomba')"
+                            class="bg-white/90 hover:bg-sky-50 text-slate-800 border border-slate-200 hover:border-sky-400 font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                            🍊 Cítricos con Bomba (0,50 ha)
+                        </button>
+                        <button type="button" onclick="applyPreset('platano_frutales')"
+                            class="bg-white/90 hover:bg-amber-50 text-slate-800 border border-slate-200 hover:border-amber-400 font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                            🍌 Plátano y Frutales (0,75 ha)
+                        </button>
+                        <button type="button" onclick="applyPreset('convenio_asociacion')"
+                            class="bg-white/90 hover:bg-purple-50 text-slate-800 border border-slate-200 hover:border-purple-400 font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                            🤝 Convenio Asociación (1,00 ha)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta Visual del Cultivo Seleccionado -->
+            <div class="lg:col-span-5 bg-slate-950 text-white rounded-3xl overflow-hidden shadow-xl border-2 border-emerald-400/40 relative min-h-[210px] flex flex-col justify-end">
+                <img id="hero-crop-img"
+                    src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80"
+                    onerror="this.src='https://placehold.co/800x450/064e3b/ecfdf5?text=Cafe+de+Caranavi';"
+                    alt="Cultivo de Caranavi"
+                    class="absolute inset-0 w-full h-full object-cover opacity-55">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
+                <div class="relative z-10 p-4 sm:p-5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="hero-crop-badge" class="bg-emerald-500/90 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                            CAFÉ DE ALTURA (CARANAVI)
+                        </span>
+                        <span id="hero-crop-moisture" class="bg-white/15 backdrop-blur-sm text-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                            Humedad: 55–70%
+                        </span>
+                    </div>
+                    <h2 id="hero-crop-title" class="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
+                        Café de Altura (Caranavi)
+                    </h2>
+                    <p id="hero-crop-note" class="text-xs text-slate-200 leading-snug">
+                        En floración y llenado de grano, evita encharcamiento en raíces finas.
+                    </p>
+                    <div class="pt-1 flex items-center justify-between text-[11px] text-amber-300 font-bold">
+                        <span>Parcela configurada:</span>
+                        <span id="hero-area-tag" class="bg-amber-400/20 border border-amber-300/40 px-2.5 py-0.5 rounded-lg">0,25 ha</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- CUERPO PRINCIPAL:                                                     -->
+        <!-- IZQUIERDA (7 cols): PARÁMETROS + DIAGNÓSTICO DINÁMICO                -->
+        <!-- DERECHA (5 cols): COTIZACIÓN ESTIMADA + GALERÍA DE CARANAVI           -->
+        <!-- ===================================================================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+            <!-- COLUMNA IZQUIERDA (7 cols): PARÁMETROS + DIAGNÓSTICO DINÁMICO -->
+            <div class="lg:col-span-7 flex flex-col gap-5 min-w-0">
+
+                <!-- Paso 1: Parámetros Técnicos y Comerciales -->
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/50 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Paso 1 • Configura tu Parcela</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Parámetros Técnicos y Comerciales</h2>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-900 text-xs font-extrabold px-3 py-1 rounded-full">
+                            Caranavi, La Paz
+                        </span>
+                    </div>
+
+                    <!-- Control de Superficie -->
+                    <div class="bg-white/80 rounded-2xl p-4 border border-white shadow-sm space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="area-slider" class="text-xs sm:text-sm font-extrabold text-slate-800">
+                                📐 Superficie a Automatizar (Hectáreas)
+                            </label>
+                            <span id="area-display" class="bg-emerald-700 text-white font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-xl">
+                                0,25 ha (2.500 m²)
+                            </span>
+                        </div>
+                        <input id="area-slider" type="range" min="0.25" max="2.00" step="0.25" value="0.25"
+                            oninput="calculateQuote()" class="w-full custom-slider cursor-pointer">
+                        <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                            <span>0,25 ha</span>
+                            <span>0,50 ha</span>
+                            <span>1,00 ha</span>
+                            <span>1,50 ha</span>
+                            <span>2,00 ha</span>
+                        </div>
+                    </div>
+
+                    <!-- Selectores Técnicos (Incluye Topografía del Terreno) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="bg-white/80 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5 min-w-0">
+                            <label for="crop-select" class="block text-xs font-extrabold text-slate-800">
+                                🌾 Cultivo Predominante en Caranavi
+                            </label>
+                            <select id="crop-select" onchange="calculateQuote()"
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="cafe">Café de Altura (Caranavi)</option>
+                                <option value="citricos">Cítricos • Mandarina y Naranja</option>
+                                <option value="platano">Plátano y Frutales Tropicales</option>
+                                <option value="cacao">Cacao en Sistema Agroforestal</option>
+                                <option value="hortalizas">Hortalizas y Viveros</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-white/80 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5 min-w-0">
+                            <label for="slope-select" class="block text-xs font-extrabold text-slate-800">
+                                ⛰️ Topografía / Relieve del Terreno
+                            </label>
+                            <select id="slope-select" onchange="calculateQuote()"
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="suave">Terreno Plano / Suave (0% recargo)</option>
+                                <option value="moderada">Pendiente Moderada (+8% ajuste)</option>
+                                <option value="fuerte">Ladera Pronunciada (+15% ajuste)</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-white/80 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5 min-w-0">
+                            <label for="water-select" class="block text-xs font-extrabold text-slate-800">
+                                💧 Fuente y Presión Hidráulica
+                            </label>
+                            <select id="water-select" onchange="calculateQuote()"
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="gravedad">Tanque Elevado / Gravedad (Bs 0 extra)</option>
+                                <option value="bomba">Requiere Bomba de Agua (+Bs 1.850 / módulo)</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-white/80 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5 min-w-0">
+                            <label for="agreement-select" class="block text-xs font-extrabold text-slate-800">
+                                🤝 Modalidad de Compra / Convenio
+                            </label>
+                            <select id="agreement-select" onchange="calculateQuote()"
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="individual">Productor Individual (Precio Referencial)</option>
+                                <option value="asociacion">Asociación de Productores (-8% ref.)</option>
+                                <option value="convenio">Convenio / Proyecto Comunitario (-12% ref.)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Mantenimiento Preventivo + Escala Operativa -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2.5">
+                        <label class="flex items-start sm:items-center gap-3 cursor-pointer">
+                            <input id="maintenance-check" type="checkbox" onchange="calculateQuote()"
+                                class="mt-0.5 sm:mt-0 w-4 h-4 accent-emerald-400 rounded cursor-pointer shrink-0">
+                            <span class="text-xs sm:text-sm font-medium text-slate-200 leading-snug">
+                                Incluir Plan de Mantenimiento Preventivo Trimestral <strong class="text-emerald-300">(+Bs 450 por cada 0,25 ha ref.)</strong>
+                            </span>
+                        </label>
+
+                        <div class="flex items-center justify-between text-xs pt-2 border-t border-white/10">
+                            <span class="text-slate-400 font-bold uppercase tracking-wider">Escala Operativa del Sistema</span>
+                            <span id="scale-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-extrabold px-3 py-0.5 rounded-full">
+                                1 Módulo Base (2 Sectores)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnóstico Dinámico (Movido aquí desde la columna derecha) -->
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/50 border-t-4 border-t-amber-400 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                                    Diagnóstico Dinámico
+                                </span>
+                                <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                                    ¿Qué Significan Tus Datos en Campo?
+                                </h3>
+                            </div>
+                            <span id="diag-scale-pill" class="bg-emerald-100 text-emerald-900 text-xs font-extrabold px-3 py-1 rounded-full">
+                                1 Módulo Base
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Interpretación técnica, operativa y financiera según la superficie, cultivo, relieve, agua y modalidad seleccionados:
+                        </p>
+
+                        <!-- Contenedor de interpretación dinámica en cuadrícula compacta para evitar espacios grandes -->
+                        <div id="dynamic-diagnosis-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA (5 cols): COTIZACIÓN ESTIMADA + GALERÍA VISUAL DE CARANAVI -->
+            <div class="lg:col-span-5 flex flex-col gap-5 min-w-0">
+
+                <!-- Paso 2: Cotización Estimada -->
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/50 space-y-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Paso 2 • Presupuesto y Materiales Estimados</span>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Cotización Estimada</h2>
+                    </div>
+
+                    <div class="bg-slate-950 text-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Total Referencial Estimado</p>
+                        <p id="total-quote" class="font-display text-3xl sm:text-4xl font-bold text-white">Bs 12.500</p>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10 text-xs">
+                            <div class="bg-white/10 rounded-xl p-2.5">
+                                <span class="block text-[10px] text-slate-300 font-bold">TRAMO 1 (50% PEDIDO)</span>
+                                <strong id="tramo-1" class="text-sm text-white">Bs 6.250</strong>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-2.5">
+                                <span class="block text-[10px] text-slate-300 font-bold">TRAMO 2 (50% ENTREGA)</span>
+                                <strong id="tramo-2" class="text-sm text-emerald-300">Bs 6.250</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dimensionamiento Técnico -->
+                    <div class="bg-white/85 rounded-2xl p-4 border border-white shadow-sm space-y-1.5 text-xs sm:text-sm">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Dimensionamiento Técnico Estimado</p>
+                        <div class="flex justify-between py-1 border-b border-slate-200/70">
+                            <span class="text-slate-600">Sectores de riego:</span>
+                            <strong id="spec-sectors" class="text-slate-900">2 sectores</strong>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-200/70">
+                            <span class="text-slate-600">Sensores de humedad:</span>
+                            <strong id="spec-sensors" class="text-slate-900">2 unidades</strong>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-200/70">
+                            <span class="text-slate-600">Electroválvulas 24 V:</span>
+                            <strong id="spec-valves" class="text-slate-900">2 unidades</strong>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-200/70">
+                            <span class="text-slate-600">Tubería principal:</span>
+                            <strong id="spec-pipe" class="text-slate-900">50 m</strong>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-200/70">
+                            <span class="text-slate-600">Cinta / manguera de goteo:</span>
+                            <strong id="spec-drip" class="text-slate-900">1.650 m</strong>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span class="text-slate-600">Ahorro estimado de agua:</span>
+                            <strong class="text-emerald-700 font-extrabold">52%</strong>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="generateQuoteSummary()"
+                        class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-display text-sm sm:text-base py-3 px-4 rounded-2xl shadow-lg transition cursor-pointer">
+                        📄 Generar Resumen de Cotización
+                    </button>
+
+                    <div id="quote-summary-box" class="hidden bg-sky-50 border border-sky-200 text-sky-950 text-xs rounded-2xl p-3.5 leading-relaxed"></div>
+                </div>
+
+                <!-- Galería de Paisajes, Rutas, Frutas y Cultivos de Caranavi (Movida aquí y ajustada sin espacios vacíos) -->
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/50 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Galería de Caranavi</span>
+                            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900">
+                                Paisajes, Rutas, Frutas y Cultivos
+                            </h3>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="prevCarouselSlide()" aria-label="Imagen anterior"
+                                class="w-9 h-9 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 border border-slate-200 font-bold flex items-center justify-center shadow-sm transition cursor-pointer">
+                                ‹
+                            </button>
+                            <button type="button" onclick="nextCarouselSlide()" aria-label="Imagen siguiente"
+                                class="w-9 h-9 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 border border-slate-200 font-bold flex items-center justify-center shadow-sm transition cursor-pointer">
+                                ›
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Imagen de altura bien proporcionada sin huecos gigantes -->
+                    <div class="relative rounded-2xl overflow-hidden bg-slate-950 h-56 sm:h-64 shadow-inner">
+                        <img id="carousel-img"
+                            src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80"
+                            onerror="this.src='https://placehold.co/900x480/064e3b/ecfdf5?text=Caranavi+Yungas';"
+                            alt="Paisajes y rutas hacia Caranavi"
+                            class="w-full h-full object-cover opacity-80 transition-all duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent"></div>
+                        <div class="relative z-10 h-full p-4 flex flex-col justify-end text-white">
+                            <span id="carousel-tag" class="bg-emerald-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full self-start uppercase mb-1.5">
+                                Rutas y Montañas de los Yungas
+                            </span>
+                            <h4 id="carousel-title" class="font-display text-base sm:text-lg font-bold leading-snug">
+                                Cordilleras y Caminos de Selva Alta Rumbo a Caranavi
+                            </h4>
+                            <p id="carousel-desc" class="text-xs text-slate-200 mt-1 leading-snug">
+                                El descenso desde los Andes hacia la selva yungueña moldea laderas verdes, neblinas y microclimas ideales para el cultivo.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Miniaturas rápidas + indicadores -->
+                    <div class="space-y-2.5">
+                        <div class="grid grid-cols-4 gap-2" id="carousel-thumbs"></div>
+                        <div class="flex items-center justify-between text-xs">
+                            <div id="carousel-dots" class="flex items-center gap-1.5"></div>
+                            <span id="carousel-counter" class="font-bold text-slate-600">1 / 4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN AMPLIADA: FRUTAS, VERDURAS Y CULTIVOS DE CARANAVI             -->
+        <!-- ===================================================================== -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-slate-200/80 pb-4">
+                <div>
+                    <span class="bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase">
+                        Diversidad Productiva de Caranavi • Yungas de La Paz
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                        Frutas, Verduras y Cultivos que se Cosechan en Caranavi
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 max-w-xl leading-relaxed">
+                    Caranavi reúne pisos ecológicos de ladera, valles cálidos y zonas húmedas donde conviven cultivos tradicionales, frutales yungueños, hortalizas y raíces.
+                </p>
+            </div>
+
+            <!-- 4 Tarjetas Destacadas con Fotografía -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <article class="glass-card rounded-2xl overflow-hidden border border-white/80 shadow-md flex flex-col">
+                    <img src="img/cafe2.jpeg"
+                        onerror="this.src='https://placehold.co/600x360/065f46/ffffff?text=Cafe+Caranavi';"
+                        alt="Café de Caranavi" class="w-full h-36 object-cover">
+                    <div class="p-4 space-y-1.5 flex-1">
+                        <span class="text-[10px] font-extrabold uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Cultivo Bandera</span>
+                        <h3 class="font-display text-lg font-bold text-slate-900">Café Arábica / Caturra</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Reconocido en taza y sistemas agroforestales; requiere humedad equilibrada en floración y llenado sin anegamientos.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="glass-card rounded-2xl overflow-hidden border border-white/80 shadow-md flex flex-col">
+                    <img src="img/mandarina.jpeg"
+                        onerror="this.src='https://placehold.co/600x360/ea580c/ffffff?text=Citricos+Caranavi';"
+                        alt="Cítricos de Caranavi" class="w-full h-36 object-cover">
+                    <div class="p-4 space-y-1.5 flex-1">
+                        <span class="text-[10px] font-extrabold uppercase text-orange-800 bg-orange-100 px-2 py-0.5 rounded-full">Frutas Cítricas</span>
+                        <h3 class="font-display text-lg font-bold text-slate-900">Mandarina, Naranja y Lima</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Alta producción yungueña; el riego localizado favorece el calibre, contenido de jugo y menor caída de flor o fruto.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="glass-card rounded-2xl overflow-hidden border border-white/80 shadow-md flex flex-col">
+                    <img src="img/platano.jpeg"
+                        onerror="this.src='https://placehold.co/600x360/ca8a04/ffffff?text=Platano+y+Frutales';"
+                        alt="Plátano y frutales tropicales" class="w-full h-36 object-cover">
+                    <div class="p-4 space-y-1.5 flex-1">
+                        <span class="text-[10px] font-extrabold uppercase text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">Frutas Tropicales</span>
+                        <h3 class="font-display text-lg font-bold text-slate-900">Plátano, Banano y Papaya</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Acompañan parcelas y sistemas agroforestales; demandan humedad constante sin saturar el drenaje natural.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="glass-card rounded-2xl overflow-hidden border border-white/80 shadow-md flex flex-col">
+                    <img src="img/yuca.jpeg"
+                        onerror="this.src='https://placehold.co/600x360/0284c7/ffffff?text=Verduras+y+Hortalizas';"
+                        alt="Verduras y hortalizas" class="w-full h-36 object-cover">
+                    <div class="p-4 space-y-1.5 flex-1">
+                        <span class="text-[10px] font-extrabold uppercase text-sky-900 bg-sky-100 px-2 py-0.5 rounded-full">Verduras y Raíces</span>
+                        <h3 class="font-display text-lg font-bold text-slate-900">Tomate, Pepino, Yuca y Walusa</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Hortalizas de ciclo corto, viveros y raíces tropicales que agradecen riegos precisos sin mojar en exceso el follaje.
+                        </p>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Bloques Ampliados de Cultivos, Frutas y Verduras de Caranavi -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                <div class="bg-white/80 border border-white rounded-2xl p-4 shadow-sm space-y-1.5">
+                    <h4 class="font-display text-base font-bold text-emerald-900">🍊 Frutas Yungueñas y Tropicales</h4>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                        Mandarina, naranja, lima, toronja, plátano (postre y de freír/cocción), banano, papaya, palta (aguacate), piña, maracuyá y copoazú en zonas cálidas y húmedas.
+                    </p>
+                </div>
+
+                <div class="bg-white/80 border border-white rounded-2xl p-4 shadow-sm space-y-1.5">
+                    <h4 class="font-display text-base font-bold text-sky-900">🥬 Verduras, Hortalizas y Raíces</h4>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                        Yuca, walusa / racacha, tomate, pepino, pimentón, cebolla, lechuga, acelga, repollo, zapallo, frejol y maíz de parcela o huertos familiares.
+                    </p>
+                </div>
+
+                <div class="bg-white/80 border border-white rounded-2xl p-4 shadow-sm space-y-1.5">
+                    <h4 class="font-display text-base font-bold text-amber-950">🍫 Cultivos Permanentes y Viveros</h4>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                        Café de especialidad (caturra, typica, pache), cacao en sistemas agroforestales, viveros de plantines y especies forestales de sombra que protegen el suelo.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PIE DE PÁGINA INSTITUCIONAL                                           -->
+    <!-- ===================================================================== -->
+    <footer class="relative z-10 bg-slate-950/85 backdrop-blur-xl border-t border-white/10 text-slate-300 mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5 text-center sm:text-left">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <div>
+                    <p class="font-bold text-white">
+                        Carrera de Administración de Empresas • Universidad Mayor de San Andrés
+                    </p>
+                    <p class="text-slate-400 text-[11px]">
+                        Sistema de Riego Automatizado por Goteo con Sensores de Humedad — Caranavi, La Paz
+                    </p>
+                </div>
+            </div>
+
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
+                Gestión 2026
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-nav-links');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        // Galería centrada en paisajes, rutas hacia los Yungas, café y frutas de Caranavi
+        const carouselSlides = [
+            {
+                tag: 'Rutas y Montañas de los Yungas',
+                title: 'Cordilleras y Caminos de Selva Alta Rumbo a Caranavi',
+                desc: 'El descenso desde los Andes hacia la selva yungueña moldea laderas verdes, neblinas y microclimas ideales para el cultivo.',
+                img: 'img/ruta.jpg',
+                thumbLabel: 'Rutas'
+            },
+            {
+                tag: 'Paisaje Cafetalero de Ladera',
+                title: 'Fincas y Cerezas de Café en Pendientes Yungueñas',
+                desc: 'Los cafetales en ladera aprovechan la humedad ambiental y requieren control hídrico preciso para evitar excesos o sequía.',
+                img: 'img/cafe.jpg',
+                thumbLabel: 'Café'
+            },
+            {
+                tag: 'Frutas Cítricas de Caranavi',
+                title: 'Mandarinas y Naranjas Cosechadas en el Trópico Húmedo',
+                desc: 'La producción citrícola de Caranavi gana calibre y jugosidad cuando el agua llega directo a la zona radicular.',
+                img: 'img/citrico.jpg',
+                thumbLabel: 'Cítricos'
+            },
+            {
+                tag: 'Frutas Tropicales y Selva',
+                title: 'Piña, Banano y Biodiversidad de los Yungas',
+                desc: 'La variedad frutícola de Caranavi exige equilibrio entre drenaje natural, sombra y humedad constante.',
+                img: 'img/cultivo.jpeg',
+                thumbLabel: 'Frutas'
+            }
+        ];
+
+        let currentSlideIdx = 0;
+
+        function renderCarouselSlide(idx) {
+            currentSlideIdx = (idx + carouselSlides.length) % carouselSlides.length;
+            const slide = carouselSlides[currentSlideIdx];
+
+            const imgEl = document.getElementById('carousel-img');
+            if (imgEl) {
+                imgEl.src = slide.img;
+                imgEl.alt = slide.title;
+            }
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setText('carousel-tag', slide.tag);
+            setText('carousel-title', slide.title);
+            setText('carousel-desc', slide.desc);
+            setText('carousel-counter', `${currentSlideIdx + 1} / ${carouselSlides.length}`);
+
+            const dotsEl = document.getElementById('carousel-dots');
+            if (dotsEl) {
+                dotsEl.innerHTML = carouselSlides.map((_, i) => `
+                    <button type="button" onclick="renderCarouselSlide(${i})" aria-label="Ir a diapositiva ${i + 1}"
+                        class="h-2.5 rounded-full transition-all cursor-pointer ${i === currentSlideIdx ? 'w-7 bg-emerald-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}">
+                    </button>
+                `).join('');
+            }
+
+            const thumbsEl = document.getElementById('carousel-thumbs');
+            if (thumbsEl) {
+                thumbsEl.innerHTML = carouselSlides.map((s, i) => `
+                    <button type="button" onclick="renderCarouselSlide(${i})"
+                        class="rounded-xl overflow-hidden border-2 transition cursor-pointer relative h-12 ${i === currentSlideIdx ? 'border-emerald-600 ring-2 ring-emerald-400/50' : 'border-white/70 opacity-75 hover:opacity-100'}">
+                        <img src="${s.img}" onerror="this.src='https://placehold.co/200x100/064e3b/ffffff?text=${encodeURIComponent(s.thumbLabel)}';"
+                            alt="${s.thumbLabel}" class="w-full h-full object-cover">
+                        <span class="absolute inset-0 bg-slate-950/45 flex items-center justify-center text-[10px] font-extrabold text-white">
+                            ${s.thumbLabel}
+                        </span>
+                    </button>
+                `).join('');
+            }
+        }
+
+        function nextCarouselSlide() {
+            renderCarouselSlide(currentSlideIdx + 1);
+        }
+
+        function prevCarouselSlide() {
+            renderCarouselSlide(currentSlideIdx - 1);
+        }
+
+        function applyPreset(presetKey) {
+            const areaSlider = document.getElementById('area-slider');
+            const cropSelect = document.getElementById('crop-select');
+            const slopeSelect = document.getElementById('slope-select');
+            const waterSelect = document.getElementById('water-select');
+            const agreementSelect = document.getElementById('agreement-select');
+            const maintenanceCheck = document.getElementById('maintenance-check');
+
+            const presets = {
+                cafe_ladera: { area: 0.25, crop: 'cafe', slope: 'moderada', water: 'gravedad', agreement: 'individual', maintenance: false },
+                citricos_bomba: { area: 0.50, crop: 'citricos', slope: 'suave', water: 'bomba', agreement: 'individual', maintenance: true },
+                platano_frutales: { area: 0.75, crop: 'platano', slope: 'suave', water: 'gravedad', agreement: 'asociacion', maintenance: false },
+                convenio_asociacion: { area: 1.00, crop: 'cacao', slope: 'fuerte', water: 'bomba', agreement: 'convenio', maintenance: true }
+            };
+
+            const cfg = presets[presetKey];
+            if (!cfg) return;
+
+            if (areaSlider) areaSlider.value = cfg.area;
+            if (cropSelect) cropSelect.value = cfg.crop;
+            if (slopeSelect) slopeSelect.value = cfg.slope;
+            if (waterSelect) waterSelect.value = cfg.water;
+            if (agreementSelect) agreementSelect.value = cfg.agreement;
+            if (maintenanceCheck) maintenanceCheck.checked = cfg.maintenance;
+
+            calculateQuote();
+        }
+
+        function calculateQuote() {
+            const areaSlider = document.getElementById('area-slider');
+            const cropSelect = document.getElementById('crop-select');
+            const slopeSelect = document.getElementById('slope-select');
+            const waterSelect = document.getElementById('water-select');
+            const agreementSelect = document.getElementById('agreement-select');
+            const maintenanceCheck = document.getElementById('maintenance-check');
+
+            const areaHa = areaSlider ? parseFloat(areaSlider.value) || 0.25 : 0.25;
+            const modules = Math.max(1, Math.round(areaHa / 0.25));
+            const areaSqm = Math.round(areaHa * 10000);
+
+            const cropKey = cropSelect ? cropSelect.value : 'cafe';
+            const slopeKey = slopeSelect ? slopeSelect.value : 'suave';
+            const waterKey = waterSelect ? waterSelect.value : 'gravedad';
+            const agreementKey = agreementSelect ? agreementSelect.value : 'individual';
+            const hasMaintenance = maintenanceCheck ? maintenanceCheck.checked : false;
+
+            const cropMeta = {
+                cafe: {
+                    label: 'Café de Altura (Caranavi)',
+                    note: 'En floración y llenado de grano, evita encharcamiento en raíces finas.',
+                    optimal: '55–70%',
+                    img: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=80',
+                    tip: 'Para café en Caranavi, sectorizar en turnos evita que la humedad se dispare tras lluvias locales y mantiene estable la zona radicular.'
+                },
+                citricos: {
+                    label: 'Cítricos • Mandarina y Naranja',
+                    note: 'Sostiene calibre, jugo y floración en periodos secos de ladera.',
+                    optimal: '50–68%',
+                    img: 'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=900&q=80',
+                    tip: 'En cítricos, mantener humedad regular favorece el cuajado del fruto y reduce la caída prematura.'
+                },
+                platano: {
+                    label: 'Plátano y Frutales Tropicales',
+                    note: 'Acompaña el desarrollo foliar y del racimo con humedad constante.',
+                    optimal: '60–75%',
+                    img: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=900&q=80',
+                    tip: 'El plátano y frutales tropicales demandan un aporte continuo sin saturar el drenaje natural.'
+                },
+                cacao: {
+                    label: 'Cacao en Sistema Agroforestal',
+                    note: 'Protege raíces superficiales bajo sombra yungueña.',
+                    optimal: '58–72%',
+                    img: 'https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=900&q=80',
+                    tip: 'Bajo sombra agroforestal, la lectura del sensor evita regar de más en días nublados o húmedos.'
+                },
+                hortalizas: {
+                    label: 'Hortalizas y Viveros',
+                    note: 'Control fino para almácigos y cultivos de ciclo corto.',
+                    optimal: '55–70%',
+                    img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=80',
+                    tip: 'En viveros y hortalizas, los pulsos cortos y frecuentes protegen plántulas y raíces jóvenes.'
+                }
+            };
+
+            const slopeFactorMap = { suave: 1.0, moderada: 1.08, fuerte: 1.15 };
+            const slopeTextMap = {
+                suave: 'Topografía Plana / Suave: Facilita una distribución más pareja de presión a lo largo de los tramos de goteo con menor pérdida por cota.',
+                moderada: 'Pendiente Moderada: Requiere sectorización ordenada para compensar desniveles entre cabecera y cola de la parcela.',
+                fuerte: 'Ladera Pronunciada: Exige control estricto de presión y válvulas sectoriales para evitar escorrentía y desigualdad.'
+            };
+
+            const waterCostMap = { gravedad: 0, bomba: 1850 };
+            const waterTextMap = {
+                gravedad: 'Aprovechamiento por Gravedad: Usar desnivel natural o tanque elevado evita costos adicionales de bombeo y simplifica la operación diaria.',
+                bomba: 'Sistema con Bomba de Impulsión: Suma equipamiento de bombeo para elevar agua desde cotas bajas o fuentes sin presión natural.'
+            };
+
+            const discountMap = { individual: 1.0, asociacion: 0.92, convenio: 0.88 };
+            const agreementTextMap = {
+                individual: 'Modalidad Productor Individual: Presupuesto referencial dividido en dos tramos (50% al confirmar pedido y 50% al concluir instalación y pruebas).',
+                asociacion: 'Modalidad Asociación de Productores: Aplica ajuste referencial por volumen grupal y coordinación conjunta en campo.',
+                convenio: 'Modalidad Convenio / Proyecto: Considera condiciones preferenciales para iniciativas comunitarias o institucionales.'
+            };
+
+            const baseKitCost = modules * 12500;
+            const slopeAdjustedCost = Math.round(baseKitCost * (slopeFactorMap[slopeKey] || 1.0));
+            const waterExtraCost = (waterCostMap[waterKey] || 0) * modules;
+            const maintenanceCost = hasMaintenance ? modules * 450 : 0;
+            const rawTotal = slopeAdjustedCost + waterExtraCost + maintenanceCost;
+            const totalEstimated = Math.round(rawTotal * (discountMap[agreementKey] || 1.0));
+            const halfTramo = Math.round(totalEstimated / 2);
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setText('area-display', `${areaHa.toFixed(2).replace('.', ',')} ha (${areaSqm.toLocaleString('es-BO')} m²)`);
+            setText('scale-badge', `${modules} ${modules === 1 ? 'Módulo Base' : 'Módulos Base'} (${modules * 2} Sectores)`);
+            setText('total-quote', `Bs ${totalEstimated.toLocaleString('es-BO')}`);
+            setText('tramo-1', `Bs ${halfTramo.toLocaleString('es-BO')}`);
+            setText('tramo-2', `Bs ${halfTramo.toLocaleString('es-BO')}`);
+
+            setText('spec-sectors', `${modules * 2} sectores`);
+            setText('spec-sensors', `${modules * 2} unidades`);
+            setText('spec-valves', `${modules * 2} unidades`);
+            setText('spec-pipe', `${modules * 50} m`);
+            setText('spec-drip', `${(modules * 1650).toLocaleString('es-BO')} m`);
+
+            const cInfo = cropMeta[cropKey] || cropMeta.cafe;
+            setText('hero-crop-badge', cInfo.label.toUpperCase());
+            setText('hero-crop-title', cInfo.label);
+            setText('hero-crop-note', cInfo.note);
+            setText('hero-crop-moisture', `Humedad: ${cInfo.optimal}`);
+            setText('hero-area-tag', `${areaHa.toFixed(2).replace('.', ',')} ha`);
+            setText('diag-scale-pill', `${modules} ${modules === 1 ? 'Módulo Base' : 'Módulos'}`);
+
+            const heroImg = document.getElementById('hero-crop-img');
+            if (heroImg && cInfo.img) {
+                heroImg.src = cInfo.img;
+                heroImg.alt = cInfo.label;
+            }
+
+            const diagList = document.getElementById('dynamic-diagnosis-list');
+            if (diagList) {
+                const items = [
+                    `<strong>Superficie (${areaHa.toFixed(2).replace('.', ',')} ha • ${areaSqm.toLocaleString('es-BO')} m²):</strong> Configura ${modules} ${modules === 1 ? 'módulo base' : 'módulos base'} con <strong>${modules * 2} sectores</strong> y <strong>${(modules * 1650).toLocaleString('es-BO')} m</strong> de goteo estimados.`,
+                    `<strong>Cultivo (${cInfo.label}):</strong> ${cInfo.tip}`,
+                    `<strong>Topografía / Relieve:</strong> ${slopeTextMap[slopeKey] || slopeTextMap.suave}`,
+                    `<strong>Fuente Hídrica:</strong> ${waterTextMap[waterKey] || waterTextMap.gravedad}`,
+                    `<strong>Mantenimiento Preventivo:</strong> ${hasMaintenance ? `Incluido plan preventivo referencial (+Bs ${maintenanceCost.toLocaleString('es-BO')}) para limpieza de filtros y calibración.` : 'A cargo del productor: recuerda lavar el filtro de malla o disco con frecuencia para evitar obstrucciones por sedimentos.'}`,
+                    `<strong>Modalidad:</strong> ${agreementTextMap[agreementKey] || agreementTextMap.individual}`
+                ];
+                diagList.innerHTML = items.map(html => `
+                    <div class="bg-white/85 rounded-2xl p-3 border border-white shadow-sm text-xs text-slate-700 leading-relaxed">
+                        ${html}
+                    </div>
+                `).join('');
+            }
+        }
+
+        function generateQuoteSummary() {
+            const box = document.getElementById('quote-summary-box');
+            if (!box) return;
+            const totalText = document.getElementById('total-quote')?.textContent || 'Bs 12.500';
+            const areaText = document.getElementById('area-display')?.textContent || '0,25 ha';
+            const cropText = document.getElementById('hero-crop-title')?.textContent || 'Café de Altura';
+            const slopeText = document.getElementById('slope-select')?.selectedOptions[0]?.text || 'Terreno Plano / Suave';
+            box.classList.remove('hidden');
+            box.innerHTML = `<strong>Resumen Generado:</strong> Parcela de <strong>${areaText}</strong> (${slopeText}) para <strong>${cropText}</strong> con presupuesto estimado de <strong>${totalText}</strong> (50% al confirmar pedido y 50% al concluir instalación y pruebas).`;
+        }
+
+        window.onload = function() {
+            renderCarouselSlide(0);
+            calculateQuote();
+        };
+    </script>
+</body>
+</html>

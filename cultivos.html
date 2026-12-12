@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultivos, Clima y Cámara | AgroRiego Inteligente - Caranavi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Normalización base para evitar desbordamientos horizontales en cualquier viewport */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(145deg, #022c22 0%, #064e3b 46%, #0c4a6e 100%);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Cuadrículas responsivas explícitas */
+        .split-grid-main {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        .split-grid-even {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        .crops-grid-8 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .live-weather-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 1024px) {
+            .split-grid-main,
+            .split-grid-even {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .crops-grid-8,
+            .live-weather-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .crops-grid-8,
+            .live-weather-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        /* Barra de navegación */
+        .nav-scroll {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-pill-active {
+            background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.55);
+        }
+
+        /* Superficies glassmorphism esmeralda y aguamarina */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.97);
+            transform: translateY(-2px);
+        }
+
+        /* Marcos multimedia contenidos */
+        .media-frame {
+            position: relative;
+            width: 100%;
+            height: 19.5rem;
+            overflow: hidden;
+            border-radius: 1.25rem;
+            background: #020617;
+        }
+
+        .media-frame img,
+        .media-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Contenedor del gráfico en canvas */
+        .canvas-box {
+            position: relative;
+            width: 100%;
+            height: 17.5rem;
+            min-height: 240px;
+        }
+
+        .canvas-box canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Sliders estilizados */
+        input[type="range"].custom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 9px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981 0%, #0ea5e9 100%);
+            outline: none;
+        }
+
+        input[type="range"].custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #047857;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        /* Láser animado de escaneo */
+        @keyframes scan-sweep {
+            0% { top: 12%; opacity: 0.35; }
+            50% { top: 82%; opacity: 0.95; }
+            100% { top: 12%; opacity: 0.35; }
+        }
+
+        .scan-beam {
+            position: absolute;
+            left: 1.25rem;
+            right: 1.25rem;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, #34d399, #38bdf8, transparent);
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.9);
+            animation: scan-sweep 2.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950 flex flex-col justify-between min-h-screen">
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR UNIFICADA                                -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-xl border-b border-white/10 shadow-lg w-full">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+
+            <div class="flex items-center justify-between min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-slate-950 shadow-md shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                            <path d="M12 11v6"></path>
+                            <path d="M9.5 14.5L12 17l2.5-2.5"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-extrabold tracking-widest uppercase text-emerald-300 leading-none truncate">
+                            Caranavi • Yungas • La Paz
+                        </span>
+                        <span class="font-display text-base sm:text-lg font-bold text-white tracking-tight truncate block">
+                            AgroRiego Inteligente
+                        </span>
+                    </div>
+                </a>
+
+                <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()"
+                    class="lg:hidden inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 transition cursor-pointer shrink-0">
+                    <span>Pestañas</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <nav id="main-nav-links" class="hidden lg:flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5 bg-white/5 lg:bg-slate-900/90 p-1.5 rounded-2xl border border-white/10 nav-scroll overflow-x-auto max-w-full min-w-0">
+                <a href="index.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Inicio / Carátula</span>
+                </a>
+                <a href="catalogo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📦</span>
+                    <span>Catálogo y Kits</span>
+                </a>
+                <a href="cotizador.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🧮</span>
+                    <span>Cotizador</span>
+                </a>
+                <a href="monitoreo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📡</span>
+                    <span>Monitoreo Vivo</span>
+                </a>
+                <a href="postventa.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🛠️</span>
+                    <span>Postventa</span>
+                </a>
+                <a href="flujo_caja.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📈</span>
+                    <span>Flujo de Caja</span>
+                </a>
+                <a href="cultivos.html"
+                    class="nav-pill-active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🌿</span>
+                    <span>Cultivos y Clima</span>
+                </a>
+                <a href="juego.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-400/15 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🎮</span>
+                    <span>Aprende Jugando</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENIDO PRINCIPAL                                                   -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-7 flex flex-col gap-6 min-w-0">
+
+        <!-- HERO DE CONTEXTO Y CLIMA EN TIEMPO REAL DE CARANAVI -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/60 border-t-4 border-t-emerald-500 space-y-5 min-w-0">
+            <div class="split-grid-main">
+                <div class="space-y-3 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-emerald-100 text-emerald-950 text-[11px] font-extrabold px-3 py-1 rounded-full border border-emerald-300">
+                            UMSA • Preparación y Evaluación de Proyectos
+                        </span>
+                        <span class="bg-sky-100 text-sky-950 text-[11px] font-extrabold px-3 py-1 rounded-full border border-sky-300">
+                            Parcela Base: 0,25 ha • 2 Sectores
+                        </span>
+                        <span class="bg-amber-100 text-amber-950 text-[11px] font-extrabold px-3 py-1 rounded-full border border-amber-300">
+                            Caranavi (-15.8339, -67.5658)
+                        </span>
+                    </div>
+
+                    <h1 class="font-display text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
+                        Cultivos, Clima en Directo y Cámara de Campo
+                    </h1>
+
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Consulta el <strong>clima en tiempo real de Caranavi</strong>, ajusta escenarios estacionales sobre la curva de humedad del suelo de 24 horas para <strong>8 cultivos y frutas</strong>, y utiliza el <strong>escáner con cámara</strong> para reconocer plantas y recibir sus cuidados.
+                    </p>
+                </div>
+
+                <!-- Tarjeta de estado en directo de Caranavi -->
+                <div class="bg-slate-950 text-white rounded-3xl p-4 sm:p-5 shadow-xl border border-emerald-400/35 flex flex-col justify-between gap-3 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="live-weather-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span id="live-weather-source" class="text-[11px] font-mono font-bold text-emerald-300 truncate">
+                                CARANAVI • TIEMPO REAL
+                            </span>
+                        </div>
+                        <button type="button" id="refresh-weather-btn" onclick="fetchCaranaviLiveWeather()"
+                            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0">
+                            🔄 Actualizar Clima
+                        </button>
+                    </div>
+
+                    <div class="flex items-baseline justify-between gap-3">
+                        <div>
+                            <div id="live-condition-text" class="font-display text-lg sm:text-xl font-bold text-white">
+                                Nubosidad variable en Yungas
+                            </div>
+                            <div id="live-updated-text" class="text-[11px] text-slate-400 font-mono mt-0.5">
+                                Sincronizando estación de Caranavi...
+                            </div>
+                        </div>
+                        <button type="button" onclick="applyLiveWeatherToSimulator()"
+                            class="bg-white/10 hover:bg-white/20 text-sky-300 border border-sky-400/30 font-bold text-[11px] px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0">
+                            ⚡ Usar en Simulador
+                        </button>
+                    </div>
+
+                    <p id="live-weather-note" class="text-[11px] text-emerald-200/90 bg-white/5 rounded-xl px-3 py-2 leading-snug"></p>
+                </div>
+            </div>
+
+            <!-- 4 Métricas en directo del clima de Caranavi -->
+            <div class="live-weather-grid">
+                <div class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm min-w-0">
+                    <span class="block text-[10px] font-extrabold uppercase text-emerald-800">🌡️ Temperatura Actual</span>
+                    <strong id="live-temp-val" class="font-display text-2xl text-slate-900 block mt-0.5">24,0 °C</strong>
+                    <span id="live-temp-sub" class="text-[11px] text-slate-600 block">Sensación térmica en parcela</span>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm min-w-0">
+                    <span class="block text-[10px] font-extrabold uppercase text-sky-800">💧 Humedad Relativa</span>
+                    <strong id="live-hum-val" class="font-display text-2xl text-slate-900 block mt-0.5">78%</strong>
+                    <span class="text-[11px] text-slate-600 block">Ambiente tropical húmedo</span>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm min-w-0">
+                    <span class="block text-[10px] font-extrabold uppercase text-indigo-800">🌧️ Precipitación (1h / hoy)</span>
+                    <strong id="live-rain-val" class="font-display text-2xl text-slate-900 block mt-0.5">0,0 mm</strong>
+                    <span id="live-rain-sub" class="text-[11px] text-slate-600 block">Aporte hídrico atmosférico</span>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm min-w-0">
+                    <span class="block text-[10px] font-extrabold uppercase text-amber-800">🍃 Viento Local</span>
+                    <strong id="live-wind-val" class="font-display text-2xl text-slate-900 block mt-0.5">6,5 km/h</strong>
+                    <span class="text-[11px] text-slate-600 block">Evaporación en copa y suelo</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 1: CATÁLOGO DE 8 CULTIVOS Y FRUTAS DE CARANAVI            -->
+        <!-- ================================================================= -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/60 space-y-5 min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200/80 pb-3.5">
+                <div>
+                    <span class="bg-emerald-100 text-emerald-950 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase">
+                        1 • Catálogo de Cultivos y Frutas (8 Especies)
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                        Selecciona un Cultivo o Fruta de Caranavi
+                    </h2>
+                </div>
+                <span class="text-xs font-bold text-slate-600">
+                    Actualiza umbrales de humedad, intervalos de riego y cuidados
+                </span>
+            </div>
+
+            <!-- 8 tarjetas de cultivos y frutas -->
+            <div id="crop-cards-grid" class="crops-grid-8">
+                <button type="button" data-crop="cafe" onclick="selectCrop('cafe')"
+                    class="crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-emerald-700 text-white border-emerald-600 shadow-md min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-xl">☕</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/20 text-white">Altura</span>
+                    </div>
+                    <div class="font-display text-base font-bold leading-snug">Café de Yungas</div>
+                    <div class="text-[11px] opacity-90 mt-0.5">Humedad 55% – 70%</div>
+                </button>
+
+                <button type="button" data-crop="cacao" onclick="selectCrop('cacao')"
+                    class="crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white shadow-sm min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-xl">🍫</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-950">Yungas</span>
+                    </div>
+                    <div class="font-display text-base font-bold leading-snug">Cacao Amazónico</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Humedad 58% – 74%</div>
+                </button>
+
+                <button type="button" data-crop="citricos" onclick="selectCrop('citricos')"
+                    class="crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white shadow-sm min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-xl">🍊</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-orange-100 text-orange-950">Cítricos</span>
+                    </div>
+                    <div class="font-display text-base font-bold leading-snug">Mandarina / Cítricos</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Humedad 52% – 72%</div>
+                </button>
+
+                <button type="button" data-crop="platano" onclick="selectCrop('platano')"
+                    class="crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white shadow-sm min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-xl">🍌</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-950">Frutal</span>
+                    </div>
+                    <div class="font-display text-base font-bold leading-snug">Plátano / Banano</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Humedad 60% – 76%</div>
+                </button>
+
+                <button type="button" data-crop="papaya" onclick="selectCrop('papaya')"
+                    class="crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white shadow-sm min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-xl">🥭</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-lime-100 text-lime-950">Tropical</span>
+                    </div>
+                    <div class="font-display text-base font-bold leading-snug">Papaya Tropical</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Humedad 55% – 70%</div>
+                </button>
+
+                <button type="button" data-crop="maracuya" onclick="selectCrop('maracuya')"
+                    class="crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white shadow-sm min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-xl">🍈</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-950">Trepa</span>
+                    </div>
+                    <div class="font-display text-base font-bold leading-snug">Maracuyá</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Humedad 55% – 72%</div>
+                </button>
+
+                <button type="button" data-crop="pina" onclick="selectCrop('pina')"
+                    class="crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white shadow-sm min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-xl">🍍</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-950">Eficiente</span>
+                    </div>
+                    <div class="font-display text-base font-bold leading-snug">Piña Golden</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Humedad 45% – 62%</div>
+                </button>
+
+                <button type="button" data-crop="palta" onclick="selectCrop('palta')"
+                    class="crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white shadow-sm min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-xl">🥑</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-950">Ladera</span>
+                    </div>
+                    <div class="font-display text-base font-bold leading-snug">Palta / Aguacate</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Humedad 54% – 68%</div>
+                </button>
+            </div>
+
+            <!-- Ficha técnica detallada del cultivo seleccionado -->
+            <div class="split-grid-main pt-1">
+                <div class="bg-white/95 rounded-2xl p-5 border border-white shadow-sm flex flex-col justify-between gap-4 min-w-0">
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="crop-badge" class="bg-emerald-100 text-emerald-950 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase">
+                                Cultivo Seleccionado
+                            </span>
+                            <span id="crop-moisture-range" class="bg-sky-900 text-white text-xs font-extrabold px-3 py-1 rounded-full">
+                                Umbral óptimo: 55% – 70%
+                            </span>
+                        </div>
+                        <h3 id="crop-title" class="font-display text-2xl font-bold text-slate-900">
+                            Café de Yungas
+                        </h3>
+                        <p id="crop-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 min-w-0">
+                            <span class="block text-[10px] font-extrabold uppercase text-emerald-900">Temperatura Ideal</span>
+                            <strong id="crop-temp" class="text-sm font-extrabold text-slate-900 block mt-0.5">18 °C – 24 °C</strong>
+                            <span id="crop-root" class="text-[11px] text-slate-600 block mt-0.5">Raíz: 30 – 45 cm</span>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 min-w-0">
+                            <span class="block text-[10px] font-extrabold uppercase text-sky-900">Activa Riego Bajo</span>
+                            <strong id="crop-trigger" class="text-sm font-extrabold text-slate-900 block mt-0.5">&lt; 55% humedad</strong>
+                            <span id="crop-interval" class="text-[11px] text-slate-600 block mt-0.5">Intervalo: 24–48 h según suelo</span>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 min-w-0">
+                            <span class="block text-[10px] font-extrabold uppercase text-amber-950">Comportamiento de Suelo</span>
+                            <strong id="crop-soil-behavior" class="text-sm font-extrabold text-slate-900 block mt-0.5">Drenaje medio-alto</strong>
+                            <span id="crop-risk" class="text-[11px] text-slate-600 block mt-0.5">Riesgo: Alto a encharcamiento</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 text-white rounded-2xl p-5 border border-emerald-400/35 shadow-lg flex flex-col justify-between gap-3 min-w-0">
+                    <div class="space-y-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                            Manejo Hidráulico en Parcela (0,25 ha)
+                        </span>
+                        <h4 class="font-display text-lg font-bold text-white">
+                            Estrategia de Goteo Recomendada
+                        </h4>
+                        <p id="crop-irrigation-plan" class="text-xs text-slate-200 leading-relaxed"></p>
+                    </div>
+
+                    <div class="bg-white/10 rounded-xl p-3 border border-white/10 text-xs space-y-1">
+                        <p class="font-extrabold text-amber-300 text-[11px] uppercase">Criterio Técnico</p>
+                        <p id="crop-tech-note" class="text-slate-200 leading-snug"></p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span class="text-[11px] text-emerald-300 font-bold">2 sectores • Sensores + Electroválvulas 24 V</span>
+                        <a href="cotizador.html" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-xl transition">
+                            Ir al Cotizador →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 2: SIMULADOR ESTACIONAL Y CURVA DE HUMEDAD 24 H (CANVAS)  -->
+        <!-- ================================================================= -->
+        <section class="split-grid-main">
+
+            <!-- Controles de clima y temporada -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/60 flex flex-col justify-between gap-4 min-w-0">
+                <div class="space-y-4">
+                    <div>
+                        <span class="bg-sky-100 text-sky-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                            2 • Simulador Estacional y de Suelo
+                        </span>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                            Temporada y Humedad del Suelo (24 h)
+                        </h2>
+                    </div>
+
+                    <!-- Temporadas de Caranavi -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="season-lluvia-btn" onclick="setSeason('lluvia')"
+                            class="py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer bg-sky-700 text-white border-sky-600 shadow-sm truncate">
+                            🌧️ Lluvia Yungas
+                        </button>
+                        <button type="button" id="season-estiaje-btn" onclick="setSeason('estiaje')"
+                            class="py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white truncate">
+                            ☀️ Estiaje Seco
+                        </button>
+                        <button type="button" id="season-cosecha-btn" onclick="setSeason('cosecha')"
+                            class="py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white truncate">
+                            🍒 Cosecha
+                        </button>
+                    </div>
+
+                    <!-- Precipitación -->
+                    <div class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5">
+                        <div class="flex justify-between items-center text-xs font-extrabold text-slate-800">
+                            <label for="rain-input">🌦️ Precipitación Diaria (mm)</label>
+                            <span id="rain-label" class="bg-sky-800 text-white px-2.5 py-0.5 rounded-lg font-display">15 mm</span>
+                        </div>
+                        <input id="rain-input" type="range" min="0" max="35" step="1" value="15"
+                            oninput="recalculateClimate()" class="custom-slider">
+                    </div>
+
+                    <!-- Temperatura -->
+                    <div class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5">
+                        <div class="flex justify-between items-center text-xs font-extrabold text-slate-800">
+                            <label for="temp-input">🌡️ Temperatura Media (°C)</label>
+                            <span id="temp-label" class="bg-emerald-800 text-white px-2.5 py-0.5 rounded-lg font-display">23 °C</span>
+                        </div>
+                        <input id="temp-input" type="range" min="16" max="32" step="1" value="23"
+                            oninput="recalculateClimate()" class="custom-slider">
+                    </div>
+
+                    <!-- Humedad relativa -->
+                    <div class="bg-white/90 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5">
+                        <div class="flex justify-between items-center text-xs font-extrabold text-slate-800">
+                            <label for="rh-input">💨 Humedad Relativa (%)</label>
+                            <span id="rh-label" class="bg-teal-800 text-white px-2.5 py-0.5 rounded-lg font-display">82%</span>
+                        </div>
+                        <input id="rh-input" type="range" min="40" max="98" step="2" value="82"
+                            oninput="recalculateClimate()" class="custom-slider">
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 text-white rounded-2xl p-3.5 border border-emerald-400/30 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase text-emerald-300">Decisión Automática</span>
+                        <span id="climate-status-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            Modo Automático
+                        </span>
+                    </div>
+                    <p id="climate-decision-text" class="text-xs text-slate-200 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Gráfico Canvas de Humedad del Suelo (24 h) -->
+            <div class="bg-slate-950/95 text-white rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-emerald-400/40 flex flex-col justify-between gap-4 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                            Curva 24 Horas • Zona Radicular
+                        </span>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white truncate">
+                            Humedad del Suelo vs. Umbral de Riego
+                        </h3>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold">
+                        <span class="flex items-center gap-1.5 text-emerald-300">
+                            <span class="w-3 h-1 rounded-full bg-emerald-400 inline-block"></span> Humedad (%)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-amber-300">
+                            <span class="w-3 h-0.5 border-t-2 border-dashed border-amber-400 inline-block"></span> Umbral
+                        </span>
+                        <span class="flex items-center gap-1.5 text-sky-300">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Goteo
+                        </span>
+                    </div>
+                </div>
+
+                <div id="climate-canvas-wrap" class="canvas-box">
+                    <canvas id="soilMoistureCanvas"></canvas>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-white/10">
+                    <div class="bg-white/5 rounded-xl p-2 min-w-0">
+                        <span class="block text-[10px] text-slate-400">Humedad Promedio</span>
+                        <strong id="kpi-avg-moisture" class="text-emerald-300 font-display text-base">65%</strong>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-2 min-w-0">
+                        <span class="block text-[10px] text-slate-400">Pulsos de Goteo</span>
+                        <strong id="kpi-pulses" class="text-sky-300 font-display text-base">0 pulsos</strong>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-2 min-w-0">
+                        <span class="block text-[10px] text-slate-400">Evapotranspiración</span>
+                        <strong id="kpi-et" class="text-amber-300 font-display text-base">2,8 mm/d</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 3: CÁMARA DE CAMPO Y ESCÁNER DE PLANTAS                   -->
+        <!-- ================================================================= -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/60 space-y-5 min-w-0">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-slate-200/80 pb-3.5">
+                <div>
+                    <span class="bg-emerald-100 text-emerald-950 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase">
+                        3 • Cámara de Campo y Escáner Botánico
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                        Reconocimiento de Plantas, Telemetría Foliar y Cuidados
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                        Activa la cámara del equipo, sube una fotografía o elige una muestra de Caranavi y haz clic en <strong>Escanear Planta</strong> para ver el diagnóstico y protocolo de riego.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button type="button" id="camera-toggle-btn" onclick="toggleRealCamera()"
+                        class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-sky-700 hover:bg-sky-600 text-white shadow">
+                        🎥 Activar Cámara
+                    </button>
+                    <label class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-white hover:bg-emerald-50 text-slate-800 border border-slate-300 shadow-sm">
+                        📁 Subir Foto
+                        <input id="photo-file-input" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+                    </label>
+                    <button type="button" id="scan-run-btn" onclick="startPlantScan()"
+                        class="px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white shadow-md">
+                        🔍 Escanear Planta
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selector rápido de muestras -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="font-extrabold text-slate-700 mr-1">Muestras:</span>
+                <button type="button" data-sample="cafe" onclick="selectSampleAndScan('cafe')"
+                    class="sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-emerald-700 text-white">
+                    ☕ Café
+                </button>
+                <button type="button" data-sample="cacao" onclick="selectSampleAndScan('cacao')"
+                    class="sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-white/90 hover:bg-white text-slate-800 border border-slate-200">
+                    🍫 Cacao
+                </button>
+                <button type="button" data-sample="citricos" onclick="selectSampleAndScan('citricos')"
+                    class="sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-white/90 hover:bg-white text-slate-800 border border-slate-200">
+                    🍊 Mandarina
+                </button>
+                <button type="button" data-sample="platano" onclick="selectSampleAndScan('platano')"
+                    class="sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-white/90 hover:bg-white text-slate-800 border border-slate-200">
+                    🍌 Plátano
+                </button>
+                <button type="button" data-sample="papaya" onclick="selectSampleAndScan('papaya')"
+                    class="sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-white/90 hover:bg-white text-slate-800 border border-slate-200">
+                    🥭 Papaya
+                </button>
+                <button type="button" data-sample="maracuya" onclick="selectSampleAndScan('maracuya')"
+                    class="sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-white/90 hover:bg-white text-slate-800 border border-slate-200">
+                    🍈 Maracuyá
+                </button>
+                <button type="button" data-sample="pina" onclick="selectSampleAndScan('pina')"
+                    class="sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-white/90 hover:bg-white text-slate-800 border border-slate-200">
+                    🍍 Piña
+                </button>
+                <button type="button" data-sample="palta" onclick="selectSampleAndScan('palta')"
+                    class="sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-white/90 hover:bg-white text-slate-800 border border-slate-200">
+                    🥑 Palta
+                </button>
+            </div>
+
+            <!-- Visor de cámara + Diagnóstico, cuidados y bitácora -->
+            <div class="split-grid-even">
+
+                <!-- Visor -->
+                <div class="bg-slate-950 text-white rounded-3xl p-4 shadow-xl border-2 border-emerald-400/40 flex flex-col justify-between gap-3 min-w-0">
+                    <div class="media-frame">
+                        <video id="camera-video" autoplay playsinline muted class="hidden"></video>
+                        <img id="scanner-image"
+                            src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80"
+                            onerror="this.src='https://placehold.co/800x500/064e3b/ecfdf5?text=Camara+Caranavi';"
+                            alt="Muestra de cultivo en Caranavi">
+
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/60 pointer-events-none"></div>
+                        <div class="scan-beam"></div>
+
+                        <!-- Cabecera del visor -->
+                        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono pointer-events-none">
+                            <span id="camera-mode-tag" class="bg-slate-950/85 text-emerald-300 border border-emerald-400/40 px-2.5 py-1 rounded-lg">
+                                ● MUESTRA SIMULADA
+                            </span>
+                            <span id="camera-clock-tag" class="bg-slate-950/85 text-slate-200 border border-white/15 px-2.5 py-1 rounded-lg">
+                                --:--:-- BOT
+                            </span>
+                        </div>
+
+                        <!-- Retícula de escaneo -->
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="w-40 h-40 border-2 border-emerald-300/75 rounded-2xl flex items-end justify-center p-2">
+                                <span id="scanner-reticle-text" class="bg-slate-950/85 text-emerald-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full">
+                                    LISTO PARA ESCANEAR
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Telemetría inferior -->
+                        <div class="absolute bottom-3 left-3 right-3 bg-slate-950/85 border border-white/15 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] pointer-events-none">
+                            <strong id="camera-subject-label" class="text-white truncate">Café de Yungas</strong>
+                            <div class="flex items-center gap-2.5 font-mono">
+                                <span class="text-emerald-300">VIGOR <strong id="camera-vigor-val">92%</strong></span>
+                                <span class="text-sky-300">HUM <strong id="camera-hum-val">65%</strong></span>
+                                <span class="text-amber-300">TEMP <strong id="camera-temp-val">23°C</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progreso de escaneo -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] text-slate-300">
+                            <span id="scanner-feedback-msg">Listo para analizar muestra o fotografía.</span>
+                            <span id="scanner-progress-pct" class="font-mono font-bold text-emerald-300">100%</span>
+                        </div>
+                        <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                            <div id="scanner-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-150" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <span class="text-[11px] text-slate-400">Guarda el diagnóstico actual para seguimiento de parcela.</span>
+                        <button type="button" onclick="saveScanToHistory()"
+                            class="bg-white/10 hover:bg-white/20 text-emerald-300 font-bold text-xs px-3 py-1.5 rounded-xl transition cursor-pointer">
+                            📌 Guardar en Bitácora
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resultado de reconocimiento + Cuidados + Bitácora -->
+                <div class="flex flex-col justify-between gap-4 min-w-0">
+                    <div class="bg-white/95 rounded-2xl p-5 border border-white shadow-sm space-y-3 min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="bg-emerald-100 text-emerald-950 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase">
+                                Diagnóstico y Protocolo de Cuidado
+                            </span>
+                            <span id="scan-confidence-badge" class="bg-slate-900 text-emerald-300 font-mono text-xs font-extrabold px-3 py-1 rounded-full">
+                                Confianza: 96%
+                            </span>
+                        </div>
+
+                        <div>
+                            <h3 id="scan-species-title" class="font-display text-2xl font-bold text-slate-900">
+                                Café de Yungas (Coffea arabica)
+                            </h3>
+                            <p id="scan-hydric-state" class="text-xs font-bold text-sky-900 mt-0.5">
+                                Estado hídrico: Humedad equilibrada dentro del rango óptimo
+                            </p>
+                        </div>
+
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
+                                Cuidados Recomendados
+                            </h4>
+                            <ul id="scan-care-list" class="space-y-1.5 text-xs text-slate-800 list-disc pl-4"></ul>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-amber-950">
+                            <strong class="font-extrabold">Alerta fitosanitaria y de suelo:</strong>
+                            <span id="scan-pest-alert"></span>
+                        </div>
+                    </div>
+
+                    <!-- Bitácora de escaneos -->
+                    <div class="bg-slate-950 text-white rounded-2xl p-4 border border-white/10 shadow-lg space-y-2 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">
+                                Bitácora de Escaneos Recientes
+                            </span>
+                            <button type="button" onclick="clearScanHistory()" class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer">
+                                Limpiar bitácora
+                            </button>
+                        </div>
+                        <ul id="scan-history-list" class="space-y-1.5 text-xs text-slate-200 max-h-36 overflow-y-auto"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 4: TABLA COMPARATIVA TÉCNICA DE LOS 8 CULTIVOS            -->
+        <!-- ================================================================= -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/60 space-y-4 min-w-0">
+            <div>
+                <span class="bg-emerald-100 text-emerald-950 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase">
+                    4 • Comparativa Técnica
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                    Resumen Comparativo de Cultivos y Frutas de Caranavi
+                </h2>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm w-full">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="py-3 px-4 font-bold">Cultivo / Fruta</th>
+                            <th class="py-3 px-4 font-bold">Humedad Óptima</th>
+                            <th class="py-3 px-4 font-bold">Rango Térmico</th>
+                            <th class="py-3 px-4 font-bold">Intervalo de Riego</th>
+                            <th class="py-3 px-4 font-bold">Suelo y Riesgo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white/95 text-slate-700">
+                        <tr class="hover:bg-emerald-50/60">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">☕ Café de Yungas</td>
+                            <td class="py-2.5 px-4 font-semibold text-emerald-800">55% – 70%</td>
+                            <td class="py-2.5 px-4">18 °C – 24 °C</td>
+                            <td class="py-2.5 px-4">24–48 h según sensor</td>
+                            <td class="py-2.5 px-4"><span class="bg-amber-100 text-amber-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">Franco • Alto a encharcamiento</span></td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/60">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">🍫 Cacao Amazónico</td>
+                            <td class="py-2.5 px-4 font-semibold text-emerald-800">58% – 74%</td>
+                            <td class="py-2.5 px-4">22 °C – 29 °C</td>
+                            <td class="py-2.5 px-4">48–72 h bajo sombra</td>
+                            <td class="py-2.5 px-4"><span class="bg-amber-100 text-amber-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">Franco-arcilloso • Media-Alta</span></td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/60">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">🍊 Mandarina / Cítricos</td>
+                            <td class="py-2.5 px-4 font-semibold text-emerald-800">52% – 72%</td>
+                            <td class="py-2.5 px-4">20 °C – 28 °C</td>
+                            <td class="py-2.5 px-4">Cada 2–3 días en copa</td>
+                            <td class="py-2.5 px-4"><span class="bg-sky-100 text-sky-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">Franco-arenoso • Moderada</span></td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/60">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">🍌 Plátano / Banano</td>
+                            <td class="py-2.5 px-4 font-semibold text-emerald-800">60% – 76%</td>
+                            <td class="py-2.5 px-4">21 °C – 30 °C</td>
+                            <td class="py-2.5 px-4">Pulsos cortos diarios/48 h</td>
+                            <td class="py-2.5 px-4"><span class="bg-emerald-100 text-emerald-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">Profundo fértil • Moderada</span></td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/60">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">🥭 Papaya Tropical</td>
+                            <td class="py-2.5 px-4 font-semibold text-emerald-800">55% – 70%</td>
+                            <td class="py-2.5 px-4">22 °C – 30 °C</td>
+                            <td class="py-2.5 px-4">Pulsos ligeros cada 24–48 h</td>
+                            <td class="py-2.5 px-4"><span class="bg-rose-100 text-rose-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">Bien drenado • Muy Alta</span></td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/60">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">🍈 Maracuyá</td>
+                            <td class="py-2.5 px-4 font-semibold text-emerald-800">55% – 72%</td>
+                            <td class="py-2.5 px-4">21 °C – 29 °C</td>
+                            <td class="py-2.5 px-4">Cada 24–48 h en floración</td>
+                            <td class="py-2.5 px-4"><span class="bg-amber-100 text-amber-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">Franco • Media-Alta</span></td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/60">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">🍍 Piña Golden</td>
+                            <td class="py-2.5 px-4 font-semibold text-emerald-800">45% – 62%</td>
+                            <td class="py-2.5 px-4">22 °C – 30 °C</td>
+                            <td class="py-2.5 px-4">Espaciado (3–5 días)</td>
+                            <td class="py-2.5 px-4"><span class="bg-rose-100 text-rose-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">Suelto/arenoso • Alta</span></td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/60">
+                            <td class="py-2.5 px-4 font-bold text-slate-900">🥑 Palta / Aguacate</td>
+                            <td class="py-2.5 px-4 font-semibold text-emerald-800">54% – 68%</td>
+                            <td class="py-2.5 px-4">18 °C – 26 °C</td>
+                            <td class="py-2.5 px-4">Cada 2–4 días sin saturar</td>
+                            <td class="py-2.5 px-4"><span class="bg-rose-100 text-rose-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">Ladera drenada • Muy Alta</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PIE DE PÁGINA INSTITUCIONAL                                           -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-950/90 backdrop-blur-xl border-t border-white/10 text-slate-300 mt-4 w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5 text-center sm:text-left min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <div class="min-w-0">
+                    <p class="font-bold text-white">
+                        Carrera de Administración de Empresas • Universidad Mayor de San Andrés
+                    </p>
+                    <p class="text-slate-400 text-[11px]">
+                        AgroRiego Inteligente — Sistema de Riego Automatizado por Goteo en Caranavi, La Paz
+                    </p>
+                </div>
+            </div>
+
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
+                Gestión 2026
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * Alterna el menú de navegación móvil.
+         */
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-nav-links');
+            if (!nav) return;
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        // Coordenadas de referencia de Caranavi, La Paz, Bolivia
+        const CARANAVI_LAT = -15.8339;
+        const CARANAVI_LON = -67.5658;
+        const CARANAVI_TZ = 'America/La_Paz';
+
+        // Estado del clima en vivo de Caranavi (con respaldo local realista de Yungas)
+        let liveCaranaviWeather = {
+            temp: 24,
+            humidity: 78,
+            rain: 0.0,
+            wind: 6.5,
+            condition: 'Nubosidad parcial en Yungas',
+            updatedLabel: 'Respaldo local de Caranavi',
+            isLiveApi: false
+        };
+
+        // Base de conocimiento de los 8 cultivos y frutas de Caranavi
+        const CROPS_DATA = {
+            cafe: {
+                badge: 'Cultivo Bandera • Ladera',
+                title: 'Café de Yungas',
+                scientific: 'Coffea arabica',
+                range: [55, 70],
+                trigger: 55,
+                temp: '18 °C – 24 °C',
+                root: 'Raíz: 30 – 45 cm',
+                interval: 'Intervalo: 24–48 h según sensor',
+                soilBehavior: 'Suelo franco • Drenaje bueno',
+                risk: 'Riesgo: Alto a encharcamiento',
+                vigor: '93%',
+                desc: 'El café de Caranavi requiere humedad equilibrada en la zona radicular sin saturar el suelo, cuidando especialmente floración y llenado de grano.',
+                plan: 'Divide los 0,25 ha en 2 sectores; activa pulsos de goteo cuando la humedad baje de 55% y detén el riego si llueve en el sector.',
+                tech: '2 sensores de humedad + 2 electroválvulas 24 V + filtro de malla/disco en cabeceras.',
+                photo: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80',
+                care: [
+                    'Mantener la humedad del suelo entre 55% y 70%, reforzando en floración y llenado.',
+                    'Pausar el riego automático ante precipitaciones locales en Caranavi.',
+                    'Limpiar el filtro cada 1–2 semanas y regular la sombra agroforestal.'
+                ],
+                pest: 'Evitar encharcamientos y exceso de humedad estancada para prevenir pudrición radicular y roya/hongos.'
+            },
+            cacao: {
+                badge: 'Agroforestal • Yungas',
+                title: 'Cacao Amazónico',
+                scientific: 'Theobroma cacao',
+                range: [58, 74],
+                trigger: 58,
+                temp: '22 °C – 29 °C',
+                root: 'Raíz: 25 – 45 cm',
+                interval: 'Intervalo: 48–72 h bajo sombra',
+                soilBehavior: 'Franco-arcilloso • Sombra',
+                risk: 'Riesgo: Media-Alta a exceso',
+                vigor: '91%',
+                desc: 'Cultivado bajo sombra en los Yungas; necesita humedad constante en épocas secas para sostener brotes vegetativos y desarrollo de mazorcas.',
+                plan: 'Revisa los sensores antes de cada turno para no exceder el 74% cuando el ambiente y la sombra ya conservan humedad.',
+                tech: 'Umbral de activación a 58% con purga periódica de sedimentos en el filtro.',
+                photo: 'https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=900&q=80',
+                care: [
+                    'Sostener la humedad entre 58% y 74% con buen drenaje superficial.',
+                    'Evitar riegos innecesarios en jornadas nubladas o lluviosas.',
+                    'Podar brotes chupones y retirar mazorcas dañadas.'
+                ],
+                pest: 'Controlar aireación y humedad excesiva para reducir riesgo de pudrición de mazorca.'
+            },
+            citricos: {
+                badge: 'Frutal Cítrico',
+                title: 'Mandarina / Cítricos',
+                scientific: 'Citrus reticulata / sinensis',
+                range: [52, 72],
+                trigger: 52,
+                temp: '20 °C – 28 °C',
+                root: 'Raíz: 35 – 55 cm',
+                interval: 'Intervalo: 48–72 h en copa',
+                soilBehavior: 'Franco-arenoso • Buen drenaje',
+                risk: 'Riesgo: Moderado a saturación',
+                vigor: '94%',
+                desc: 'La mandarina y los cítricos de Caranavi responden con mejor calibre y jugo cuando el suelo evita picos secos prolongados y excesos bruscos.',
+                plan: 'Ubica las líneas de goteo bajo la proyección de copa sin mojar directamente el cuello del tronco.',
+                tech: 'Riego localizado por sector con cierre automático al alcanzar el rango óptimo.',
+                photo: 'https://images.unsplash.com/photo-1582979512210-99b6a53386f9?auto=format&fit=crop&w=900&q=80',
+                care: [
+                    'Mantener humedad entre 52% y 72% durante floración, cuajado y engorde.',
+                    'Separar los emisores 30–50 cm del tronco para proteger la corteza.',
+                    'Mantener libre de malezas el área de goteo y limpiar filtros.'
+                ],
+                pest: 'Evitar alternancias bruscas de sequía severa y exceso de agua para disminuir caída de frutos.'
+            },
+            platano: {
+                badge: 'Fruta Yungueña',
+                title: 'Plátano / Banano',
+                scientific: 'Musa paradisiaca / acuminata',
+                range: [60, 76],
+                trigger: 60,
+                temp: '21 °C – 30 °C',
+                root: 'Raíz: 30 – 50 cm',
+                interval: 'Intervalo: 24–48 h en pulsos',
+                soilBehavior: 'Profundo fértil • Drenaje útil',
+                risk: 'Riesgo: Moderado a anegamiento',
+                vigor: '95%',
+                desc: 'De alta demanda hídrica por su follaje amplio y crecimiento continuo; requiere humedad estable sin saturación prolongada de raíces.',
+                plan: 'Mantén presión equilibrada en los ramales de goteo para asegurar un aporte homogéneo a lo largo de la parcela.',
+                tech: 'Red de distribución dimensionada para cubrir hileras de 0,25 ha con uniformidad.',
+                photo: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=900&q=80',
+                care: [
+                    'Conservar humedad entre 60% y 76% para favorecer hojas y racimos.',
+                    'Realizar deshije y deshoje sanitario según manejo de la parcela.',
+                    'Verificar canales de drenaje ante lluvias intensas en los Yungas.'
+                ],
+                pest: 'Evitar déficit hídrico en emisión floral y agua estancada en suelos compactados.'
+            },
+            papaya: {
+                badge: 'Fruta Tropical',
+                title: 'Papaya Tropical',
+                scientific: 'Carica papaya',
+                range: [55, 70],
+                trigger: 55,
+                temp: '22 °C – 30 °C',
+                root: 'Raíz: 25 – 40 cm',
+                interval: 'Intervalo: 24–48 h (pulsos leves)',
+                soilBehavior: 'Franco drenado • Sensible a agua',
+                risk: 'Riesgo: Muy Alto a anegamiento',
+                vigor: '90%',
+                desc: 'Cultivo tropical de ciclo rápido y cosecha continua en Caranavi, pero muy sensible a la falta de oxígeno en raíces si el suelo se anega.',
+                plan: 'Aplica riegos cortos y frecuentes por goteo entre 55% y 70%, sin mojar ni acumular agua en el tallo.',
+                tech: 'Corte rápido por umbral del sensor para evitar saturación en zona radicular.',
+                photo: 'https://images.unsplash.com/photo-1517282009859-f000ec3b26fe?auto=format&fit=crop&w=900&q=80',
+                care: [
+                    'Mantener humedad entre 55% y 70% en suelos con excelente drenaje.',
+                    'Evitar que el agua se empoce junto al tallo principal.',
+                    'Retirar hojas viejas basales para favorecer ventilación.'
+                ],
+                pest: 'El exceso de agua en el suelo favorece pudrición radicular y caída de plantas.'
+            },
+            maracuya: {
+                badge: 'Frutal Trepa',
+                title: 'Maracuyá',
+                scientific: 'Passiflora edulis',
+                range: [55, 72],
+                trigger: 55,
+                temp: '21 °C – 29 °C',
+                root: 'Raíz: 25 – 45 cm',
+                interval: 'Intervalo: 24–48 h en floración',
+                soilBehavior: 'Franco • Drenaje moderado',
+                risk: 'Riesgo: Media-Alta a saturación',
+                vigor: '92%',
+                desc: 'Requiere humedad uniforme durante la floración y el llenado del fruto para evitar aborto floral y obtener buena pulpa.',
+                plan: 'Activa goteo a lo largo de la línea entutorada cuando el sensor caiga por debajo del 55%.',
+                tech: 'Control automático por sector para sostener humedad sin encharcar.',
+                photo: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=900&q=80',
+                care: [
+                    'Sostener humedad entre 55% y 72% en floración y llenado de fruto.',
+                    'Guiar ramas en espaldera y podar brotes agotados.',
+                    'Revisar emisores para mantener uniformidad en toda la fila.'
+                ],
+                pest: 'El déficit de agua en floración provoca caída de flores; el exceso satura raíces.'
+            },
+            pina: {
+                badge: 'Alta Eficiencia',
+                title: 'Piña Golden',
+                scientific: 'Ananas comosus',
+                range: [45, 62],
+                trigger: 45,
+                temp: '22 °C – 30 °C',
+                root: 'Raíz: 20 – 35 cm',
+                interval: 'Intervalo: Cada 3–5 días (suave)',
+                soilBehavior: 'Suelto/arenoso • Drenaje rápido',
+                risk: 'Riesgo: Alto a exceso de agua',
+                vigor: '94%',
+                desc: 'Cultivo de alta eficiencia hídrica que requiere menor humedad de suelo que otros frutales y sufre con el exceso de agua.',
+                plan: 'Activa el goteo solo cuando el sensor baje de 45%, con láminas moderadas y buen drenaje.',
+                tech: 'Umbral bajo calibrado (45%–62%) para evitar saturación hídrica.',
+                photo: 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=900&q=80',
+                care: [
+                    'Mantener humedad entre 45% y 62% con riegos espaciados y medidos.',
+                    'Evitar acumulación de agua en el suelo o base de la planta.',
+                    'Controlar malezas para reducir competencia por nutrientes y luz.'
+                ],
+                pest: 'El exceso persistente de humedad en el suelo afecta las raíces y la calidad del fruto.'
+            },
+            palta: {
+                badge: 'Frutal de Ladera',
+                title: 'Palta / Aguacate',
+                scientific: 'Persea americana',
+                range: [54, 68],
+                trigger: 54,
+                temp: '18 °C – 26 °C',
+                root: 'Raíz: 35 – 60 cm',
+                interval: 'Intervalo: 48–96 h sin saturar',
+                soilBehavior: 'Ladera drenada • Aireación clave',
+                risk: 'Riesgo: Muy Alta (raíz)',
+                vigor: '91%',
+                desc: 'Exige un balance fino entre humedad disponible y aireación del suelo; tanto la sequía como el exceso de agua perjudican sus raíces.',
+                plan: 'Aplica goteo localizado con control estricto para no rebasar el 68% de humedad radicular.',
+                tech: 'Sensor en zona radicular + drenaje adecuado en pendiente.',
+                photo: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=80',
+                care: [
+                    'Conservar humedad entre 54% y 68% evitando saturación tras lluvias.',
+                    'Mantener cobertura orgánica ligera sin acumular pegada al tronco.',
+                    'Garantizar buen drenaje en ladera durante lluvias intensas.'
+                ],
+                pest: 'La saturación hídrica en suelos con drenaje lento eleva el riesgo de pudrición radicular.'
+            }
+        };
+
+        let selectedCropKey = 'cafe';
+        let curvePoints = [];
+        let scanHistory = [
+            'Hoy • 08:10 BOT — Café de Yungas (96%): humedad equilibrada en zona radicular.',
+            'Hoy • 07:35 BOT — Mandarina / Cítricos (95%): goteo localizado estable.'
+        ];
+        let mediaStream = null;
+        let isCameraOn = false;
+        let scanTimerId = null;
+
+        /**
+         * Interpreta códigos meteorológicos WMO de Open-Meteo en español.
+         */
+        function describeWeatherCode(code) {
+            if (code === 0) return 'Cielo despejado sobre Caranavi';
+            if (code === 1 || code === 2) return 'Parcialmente nublado • Clima de Yungas';
+            if (code === 3) return 'Cielo nublado • Alta humedad ambiental';
+            if (code === 45 || code === 48) return 'Neblina / Bruma en ladera';
+            if ([51, 53, 55, 56, 57].includes(code)) return 'Llovizna ligera en Caranavi';
+            if ([61, 63, 65, 66, 67].includes(code)) return 'Lluvia activa en zona de cultivo';
+            if ([80, 81, 82].includes(code)) return 'Chubascos tropicales en Caranavi';
+            if ([95, 96, 99].includes(code)) return 'Tormenta eléctrica local • Precaución';
+            return 'Condición variable en los Yungas';
+        }
+
+        /**
+         * Consulta el clima en tiempo real de Caranavi en Open-Meteo; si falla o no hay red,
+         * usa valores realistas de respaldo de Caranavi sin romper la interfaz.
+         */
+        async function fetchCaranaviLiveWeather() {
+            const btn = document.getElementById('refresh-weather-btn');
+            const dot = document.getElementById('live-weather-dot');
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '⏳ Consultando...';
+            }
+
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${CARANAVI_LAT}&longitude=${CARANAVI_LON}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&timezone=${encodeURIComponent(CARANAVI_TZ)}`;
+
+            try {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timeoutId = controller ? setTimeout(() => controller.abort(), 6500) : null;
+
+                const response = await fetch(url, controller ? { signal: controller.signal } : {});
+                if (timeoutId) clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                const cur = data && data.current ? data.current : null;
+                if (!cur || typeof cur.temperature_2m !== 'number') {
+                    throw new Error('Respuesta sin datos actuales');
+                }
+
+                liveCaranaviWeather = {
+                    temp: Math.round(cur.temperature_2m),
+                    humidity: Math.round(cur.relative_humidity_2m ?? 78),
+                    rain: Number((cur.precipitation ?? 0).toFixed(1)),
+                    wind: Number((cur.wind_speed_10m ?? 6.5).toFixed(1)),
+                    condition: describeWeatherCode(cur.weather_code),
+                    updatedLabel: `En vivo • ${nowTimeBot()}`,
+                    isLiveApi: true
+                };
+
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+                setTextContent('live-weather-source', 'OPEN-METEO • CARANAVI EN VIVO');
+                setTextContent(
+                    'live-weather-note',
+                    'Lectura meteorológica actualizada de Caranavi. Puedes pulsar "Usar en Simulador" para probar cómo responde el suelo y el riego.'
+                );
+            } catch (err) {
+                liveCaranaviWeather = {
+                    temp: 24,
+                    humidity: 78,
+                    rain: 0.0,
+                    wind: 6.5,
+                    condition: 'Nubosidad parcial • Respaldo Yungas',
+                    updatedLabel: `Respaldo local • ${nowTimeBot()}`,
+                    isLiveApi: false
+                };
+
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                setTextContent('live-weather-source', 'MODO RESPALDO • CLIMA CARANAVI');
+                setTextContent(
+                    'live-weather-note',
+                    'Sin conexión externa o red restringida: se muestran parámetros típicos de Caranavi y el simulador sigue 100% operativo.'
+                );
+            } finally {
+                renderLiveWeatherPanel();
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '🔄 Actualizar Clima';
+                }
+            }
+        }
+
+        /**
+         * Pinta los valores del clima de Caranavi en las tarjetas superiores.
+         */
+        function renderLiveWeatherPanel() {
+            const w = liveCaranaviWeather;
+            setTextContent('live-condition-text', w.condition);
+            setTextContent('live-updated-text', `Última lectura: ${w.updatedLabel}`);
+            setTextContent('live-temp-val', `${w.temp.toString().replace('.', ',')} °C`);
+            setTextContent('live-hum-val', `${w.humidity}%`);
+            setTextContent('live-rain-val', `${w.rain.toString().replace('.', ',')} mm`);
+            setTextContent('live-wind-val', `${w.wind.toString().replace('.', ',')} km/h`);
+        }
+
+        /**
+         * Carga los valores actuales del clima de Caranavi en los controles del simulador.
+         */
+        function applyLiveWeatherToSimulator() {
+            const w = liveCaranaviWeather;
+            const rainEl = document.getElementById('rain-input');
+            const tempEl = document.getElementById('temp-input');
+            const rhEl = document.getElementById('rh-input');
+
+            if (rainEl) rainEl.value = Math.min(35, Math.max(0, Math.round(w.rain)));
+            if (tempEl) tempEl.value = Math.min(32, Math.max(16, Math.round(w.temp)));
+            if (rhEl) rhEl.value = Math.min(98, Math.max(40, Math.round(w.humidity)));
+
+            recalculateClimate();
+        }
+
+        /**
+         * Selecciona uno de los 8 cultivos/frutas de Caranavi y sincroniza paneles.
+         */
+        function selectCrop(key) {
+            if (!CROPS_DATA[key]) return;
+            selectedCropKey = key;
+
+            document.querySelectorAll('.crop-btn').forEach(btn => {
+                const active = btn.getAttribute('data-crop') === key;
+                btn.className = active
+                    ? 'crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-emerald-700 text-white border-emerald-600 shadow-md min-w-0'
+                    : 'crop-btn text-left rounded-2xl p-3.5 border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white shadow-sm min-w-0';
+            });
+
+            document.querySelectorAll('.sample-btn').forEach(btn => {
+                const active = btn.getAttribute('data-sample') === key;
+                btn.className = active
+                    ? 'sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-emerald-700 text-white'
+                    : 'sample-btn px-3 py-1.5 rounded-xl font-extrabold transition cursor-pointer bg-white/90 hover:bg-white text-slate-800 border border-slate-200';
+            });
+
+            const crop = CROPS_DATA[key];
+            setTextContent('crop-badge', crop.badge);
+            setTextContent('crop-moisture-range', `Umbral óptimo: ${crop.range[0]}% – ${crop.range[1]}%`);
+            setTextContent('crop-title', crop.title);
+            setTextContent('crop-desc', crop.desc);
+            setTextContent('crop-temp', crop.temp);
+            setTextContent('crop-root', crop.root);
+            setTextContent('crop-trigger', `< ${crop.trigger}% humedad`);
+            setTextContent('crop-interval', crop.interval);
+            setTextContent('crop-soil-behavior', crop.soilBehavior);
+            setTextContent('crop-risk', crop.risk);
+            setTextContent('crop-irrigation-plan', crop.plan);
+            setTextContent('crop-tech-note', crop.tech);
+            setTextContent('camera-subject-label', crop.title);
+            setTextContent('camera-vigor-val', crop.vigor);
+
+            const imgEl = document.getElementById('scanner-image');
+            if (imgEl && !isCameraOn) {
+                imgEl.src = crop.photo;
+                imgEl.alt = crop.title;
+            }
+
+            recalculateClimate();
+            updateDiagnosisCard(crop, '96%');
+        }
+
+        /**
+         * Aplica una temporada climática típica de Caranavi y recalcula la curva.
+         */
+        function setSeason(season) {
+            const rainEl = document.getElementById('rain-input');
+            const tempEl = document.getElementById('temp-input');
+            const rhEl = document.getElementById('rh-input');
+
+            const presets = {
+                lluvia: { rain: 15, temp: 23, rh: 82 },
+                estiaje: { rain: 2, temp: 28, rh: 60 },
+                cosecha: { rain: 7, temp: 24, rh: 74 }
+            };
+
+            const p = presets[season] || presets.lluvia;
+            if (rainEl) rainEl.value = p.rain;
+            if (tempEl) tempEl.value = p.temp;
+            if (rhEl) rhEl.value = p.rh;
+
+            const btnMap = {
+                lluvia: 'season-lluvia-btn',
+                estiaje: 'season-estiaje-btn',
+                cosecha: 'season-cosecha-btn'
+            };
+
+            Object.entries(btnMap).forEach(([k, id]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.className = k === season
+                    ? 'py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer bg-sky-700 text-white border-sky-600 shadow-sm truncate'
+                    : 'py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer bg-white/85 hover:bg-white text-slate-800 border-white truncate';
+            });
+
+            recalculateClimate();
+        }
+
+        /**
+         * Calcula la curva de humedad del suelo en 24 horas y actualiza métricas y canvas.
+         */
+        function recalculateClimate() {
+            const rain = parseFloat(document.getElementById('rain-input')?.value || '15');
+            const temp = parseFloat(document.getElementById('temp-input')?.value || '23');
+            const rh = parseFloat(document.getElementById('rh-input')?.value || '82');
+            const crop = CROPS_DATA[selectedCropKey] || CROPS_DATA.cafe;
+
+            setTextContent('rain-label', `${rain} mm`);
+            setTextContent('temp-label', `${temp} °C`);
+            setTextContent('rh-label', `${rh}%`);
+
+            const dryFactor = Math.max(0.4, (100 - rh) / 30);
+            const et = Math.max(1.5, Number((1.4 + (temp - 18) * 0.2 + dryFactor * 0.3 - rain * 0.025).toFixed(1)));
+            const minThresh = crop.trigger;
+            const maxTarget = crop.range[1];
+
+            let moisture = Math.min(88, Math.max(35, 54 + rain * 0.85 - (temp - 22) * 1.25 - (80 - rh) * 0.1));
+            let pulses = 0;
+            curvePoints = [];
+
+            for (let h = 0; h <= 24; h += 2) {
+                const solarFactor = (h >= 8 && h <= 17) ? 1.4 : 0.65;
+                const rainGain = (rain >= 6 && h >= 14 && h <= 18) ? (rain * 0.32) : 0;
+
+                moisture = moisture - (et * 0.13 * solarFactor) + rainGain;
+
+                let pulsing = false;
+                if (moisture < minThresh) {
+                    pulsing = true;
+                    pulses++;
+                    moisture = Math.min(maxTarget, moisture + 12);
+                }
+
+                moisture = Math.max(24, Math.min(92, moisture));
+                curvePoints.push({
+                    label: `${String(h).padStart(2, '0')}h`,
+                    value: Number(moisture.toFixed(1)),
+                    pulsing
+                });
+            }
+
+            const avgMoisture = Math.round(
+                curvePoints.reduce((acc, item) => acc + item.value, 0) / curvePoints.length
+            );
+
+            setTextContent('kpi-avg-moisture', `${avgMoisture}%`);
+            setTextContent('kpi-pulses', `${pulses} ${pulses === 1 ? 'pulso' : 'pulsos'}`);
+            setTextContent('kpi-et', `${et.toString().replace('.', ',')} mm/d`);
+            setTextContent('camera-hum-val', `${avgMoisture}%`);
+            setTextContent('camera-temp-val', `${temp}°C`);
+
+            const pill = document.getElementById('climate-status-pill');
+            if (pulses === 0) {
+                if (pill) {
+                    pill.textContent = 'Riego Pausado';
+                    pill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30';
+                }
+                setTextContent(
+                    'climate-decision-text',
+                    `Para ${crop.title} (${rain} mm lluvia, ${temp} °C, ${rh}% HR), la humedad se mantiene sobre ${minThresh}%. El sistema evita regar en exceso.`
+                );
+            } else {
+                if (pill) {
+                    pill.textContent = `${pulses} Pulso(s) Activos`;
+                    pill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/30';
+                }
+                setTextContent(
+                    'climate-decision-text',
+                    `Para ${crop.title} (${rain} mm lluvia, ${temp} °C, ${rh}% HR), el suelo baja de ${minThresh}% y el controlador activa ${pulses} pulso(s) de goteo.`
+                );
+            }
+
+            renderMoistureCanvas();
+            updateDiagnosisCard(crop, '96%');
+        }
+
+        /**
+         * Ajusta las dimensiones del canvas al contenedor real y dibuja la curva de humedad.
+         */
+        function renderMoistureCanvas() {
+            const canvas = document.getElementById('soilMoistureCanvas');
+            const wrap = document.getElementById('climate-canvas-wrap');
+            if (!canvas || !wrap || !curvePoints.length) return;
+
+            const rect = wrap.getBoundingClientRect();
+            const width = Math.max(260, Math.floor(rect.width));
+            const height = Math.max(220, Math.floor(rect.height));
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, width, height);
+
+            const padL = 42;
+            const padR = 16;
+            const padT = 18;
+            const padB = 28;
+            const plotW = Math.max(40, width - padL - padR);
+            const plotH = Math.max(40, height - padT - padB);
+
+            const minScale = 20;
+            const maxScale = 95;
+            const toY = (pct) => padT + ((maxScale - pct) / (maxScale - minScale)) * plotH;
+
+            [30, 50, 70, 90].forEach(tick => {
+                const y = toY(tick);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(width - padR, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${tick}%`, padL - 6, y + 3);
+            });
+
+            const crop = CROPS_DATA[selectedCropKey] || CROPS_DATA.cafe;
+            const threshY = toY(crop.trigger);
+            ctx.save();
+            ctx.setLineDash([6, 5]);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padL, threshY);
+            ctx.lineTo(width - padR, threshY);
+            ctx.stroke();
+            ctx.restore();
+
+            const count = curvePoints.length;
+            const stepX = plotW / Math.max(1, count - 1);
+
+            curvePoints.forEach((pt, i) => {
+                const x = padL + i * stepX;
+                if (pt.pulsing) {
+                    const bw = Math.max(10, stepX * 0.65);
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+                    ctx.fillRect(Math.max(padL, x - bw / 2), padT, bw, plotH);
+                }
+                if (i % 2 === 0) {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(pt.label, x, height - 8);
+                }
+            });
+
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            curvePoints.forEach((pt, i) => {
+                const x = padL + i * stepX;
+                const y = toY(pt.value);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            curvePoints.forEach((pt, i) => {
+                const x = padL + i * stepX;
+                const y = toY(pt.value);
+                ctx.beginPath();
+                ctx.arc(x, y, pt.pulsing ? 4.5 : 3, 0, Math.PI * 2);
+                ctx.fillStyle = pt.pulsing ? '#38bdf8' : '#6ee7b7';
+                ctx.fill();
+            });
+        }
+
+        /**
+         * Selecciona una muestra rápida y dispara el escaneo.
+         */
+        function selectSampleAndScan(key) {
+            selectCrop(key);
+            startPlantScan();
+        }
+
+        /**
+         * Actualiza la ficha de diagnóstico y cuidados de la planta o fruta escaneada.
+         */
+        function updateDiagnosisCard(crop, confidence) {
+            const avgText = document.getElementById('kpi-avg-moisture')?.textContent || '65%';
+            const avgNum = parseInt(avgText, 10) || 65;
+
+            let stateText = `Estado hídrico: Humedad ${avgText} dentro del rango óptimo (${crop.range[0]}% – ${crop.range[1]}%)`;
+            if (avgNum < crop.trigger) {
+                stateText = `Déficit hídrico: Humedad ${avgText} bajo el umbral (${crop.trigger}%) • Activar goteo`;
+            } else if (avgNum > crop.range[1]) {
+                stateText = `Humedad alta: ${avgText} sobre el límite (${crop.range[1]}%) • Pausar riego`;
+            }
+
+            setTextContent('scan-species-title', `${crop.title} (${crop.scientific})`);
+            setTextContent('scan-hydric-state', stateText);
+            setTextContent('scan-confidence-badge', `Confianza: ${confidence}`);
+            setTextContent('scan-pest-alert', crop.pest);
+
+            const listEl = document.getElementById('scan-care-list');
+            if (listEl) {
+                listEl.innerHTML = crop.care.map(item => `<li>${item}</li>`).join('');
+            }
+        }
+
+        /**
+         * Ejecuta el escaneo progresivo de la planta o fruta.
+         */
+        function startPlantScan() {
+            if (scanTimerId) {
+                clearInterval(scanTimerId);
+                scanTimerId = null;
+            }
+
+            const crop = CROPS_DATA[selectedCropKey] || CROPS_DATA.cafe;
+            const bar = document.getElementById('scanner-progress-bar');
+            const pctEl = document.getElementById('scanner-progress-pct');
+            const msgEl = document.getElementById('scanner-feedback-msg');
+            const reticleEl = document.getElementById('scanner-reticle-text');
+
+            let pct = 15;
+            if (bar) bar.style.width = `${pct}%`;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (msgEl) msgEl.textContent = `Analizando hoja, color y humedad para ${crop.title}...`;
+            if (reticleEl) reticleEl.textContent = 'ESCANEANDO...';
+
+            scanTimerId = setInterval(() => {
+                pct += 25;
+                if (pct < 100) {
+                    if (bar) bar.style.width = `${pct}%`;
+                    if (pctEl) pctEl.textContent = `${pct}%`;
+                } else {
+                    clearInterval(scanTimerId);
+                    scanTimerId = null;
+                    if (bar) bar.style.width = '100%';
+                    if (pctEl) pctEl.textContent = '100%';
+
+                    const confVal = (94 + ((crop.title.length * 3) % 5)) + '%';
+                    updateDiagnosisCard(crop, confVal);
+
+                    if (msgEl) msgEl.textContent = `Reconocimiento listo: ${crop.title} (${confVal}). Cuidados actualizados.`;
+                    if (reticleEl) reticleEl.textContent = `${crop.title.toUpperCase()} • ${confVal}`;
+
+                    scanHistory.unshift(`Escáner • ${nowTimeBot()} — ${crop.title} (${confVal})`);
+                    if (scanHistory.length > 6) scanHistory.pop();
+                    renderScanHistory();
+                }
+            }, 140);
+        }
+
+        /**
+         * Carga una imagen desde el dispositivo y ejecuta el escaneo.
+         */
+        function handlePhotoUpload(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const videoEl = document.getElementById('camera-video');
+                const imgEl = document.getElementById('scanner-image');
+                if (videoEl) videoEl.classList.add('hidden');
+                if (imgEl && e.target?.result) {
+                    imgEl.src = e.target.result;
+                    imgEl.classList.remove('hidden');
+                }
+                setTextContent('camera-mode-tag', `● FOTO: ${file.name.slice(0, 18)}`);
+                startPlantScan();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * Activa o detiene la cámara real del dispositivo mediante getUserMedia.
+         */
+        async function toggleRealCamera() {
+            const videoEl = document.getElementById('camera-video');
+            const imgEl = document.getElementById('scanner-image');
+            const btnEl = document.getElementById('camera-toggle-btn');
+
+            if (isCameraOn) {
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach(track => track.stop());
+                    mediaStream = null;
+                }
+                isCameraOn = false;
+                if (videoEl) videoEl.classList.add('hidden');
+                if (imgEl) {
+                    imgEl.classList.remove('hidden');
+                    imgEl.src = (CROPS_DATA[selectedCropKey] || CROPS_DATA.cafe).photo;
+                }
+                if (btnEl) btnEl.textContent = '🎥 Activar Cámara';
+                setTextContent('camera-mode-tag', '● MUESTRA SIMULADA');
+                setTextContent('scanner-feedback-msg', 'Cámara detenida. Puedes usar muestras o subir una foto.');
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setTextContent('scanner-feedback-msg', 'Cámara directa no disponible en este navegador; usa "Subir Foto" o las muestras.');
+                return;
+            }
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+                isCameraOn = true;
+                if (videoEl) {
+                    videoEl.srcObject = mediaStream;
+                    videoEl.classList.remove('hidden');
+                }
+                if (imgEl) imgEl.classList.add('hidden');
+                if (btnEl) btnEl.textContent = '⏹ Detener Cámara';
+                setTextContent('camera-mode-tag', '● CÁMARA EN VIVO');
+                startPlantScan();
+            } catch (err) {
+                setTextContent('scanner-feedback-msg', 'Permiso de cámara denegado o sin cámara activa; puedes subir una foto o elegir una muestra.');
+            }
+        }
+
+        /**
+         * Guarda el diagnóstico actual en la bitácora.
+         */
+        function saveScanToHistory() {
+            const crop = CROPS_DATA[selectedCropKey] || CROPS_DATA.cafe;
+            const hum = document.getElementById('kpi-avg-moisture')?.textContent || '65%';
+            scanHistory.unshift(`Captura • ${nowTimeBot()} — ${crop.title} • Humedad ${hum}`);
+            if (scanHistory.length > 6) scanHistory.pop();
+            renderScanHistory();
+        }
+
+        /**
+         * Limpia el historial de la bitácora.
+         */
+        function clearScanHistory() {
+            scanHistory = [];
+            renderScanHistory();
+        }
+
+        /**
+         * Renderiza el historial de escaneos.
+         */
+        function renderScanHistory() {
+            const listEl = document.getElementById('scan-history-list');
+            if (!listEl) return;
+
+            if (!scanHistory.length) {
+                listEl.innerHTML = '<li class="text-slate-400 italic">Sin registros recientes. Pulsa "Escanear Planta" o "Guardar en Bitácora".</li>';
+                return;
+            }
+
+            listEl.innerHTML = scanHistory.map(item => `
+                <li class="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px] leading-snug">
+                    ${item}
+                </li>
+            `).join('');
+        }
+
+        function setTextContent(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value;
+        }
+
+        function nowTimeBot() {
+            const d = new Date();
+            return `${d.toTimeString().slice(0, 8)} BOT`;
+        }
+
+        // Inicialización segura al cargar el DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            setTextContent('camera-clock-tag', nowTimeBot());
+            setInterval(() => {
+                setTextContent('camera-clock-tag', nowTimeBot());
+            }, 1000);
+
+            renderLiveWeatherPanel();
+            fetchCaranaviLiveWeather();
+            selectCrop('cafe');
+            renderScanHistory();
+
+            const wrap = document.getElementById('climate-canvas-wrap');
+            if (typeof ResizeObserver !== 'undefined' && wrap) {
+                const observer = new ResizeObserver(() => {
+                    renderMoistureCanvas();
+                });
+                observer.observe(wrap);
+            } else {
+                window.addEventListener('resize', renderMoistureCanvas);
+            }
+        });
+    </script>
+<script>
+/* Escáner real de frutas de Bolivia (Gemini Vision).
+   Cargar en cultivos.html DESPUÉS del script principal, antes de </body>. */
+(function () {
+  const MODELO = 'gemini-flash-latest';
+  const $ = id => document.getElementById(id);
+  const texto = (id, v) => { if ($(id)) $(id).textContent = v; };
+  let ultimo = null, ocupado = false, hayFoto = false;
+
+  // La ficha solo se llena con un escaneo real, nunca con datos de muestra
+  window.updateDiagnosisCard = function () {};
+
+  // Elegir un cultivo en el catálogo no debe reemplazar la foto escaneada
+  const elegirOriginal = window.selectCrop;
+  window.selectCrop = function (key) {
+    const img = $('scanner-image'), src = img.getAttribute('src');
+    elegirOriginal(key);
+    if (src) img.setAttribute('src', src); else img.removeAttribute('src');
+  };
+
+  function progreso(pct, msg, reticula) {
+    $('scanner-progress-bar').style.width = pct + '%';
+    texto('scanner-progress-pct', pct + '%');
+    texto('scanner-feedback-msg', msg);
+    texto('scanner-reticle-text', reticula);
+  }
+
+  function limpiarFicha(titulo, detalle) {
+    ultimo = null;
+    texto('scan-species-title', titulo);
+    texto('scan-hydric-state', detalle);
+    texto('scan-confidence-badge', 'Confianza: --');
+    texto('scan-pest-alert', '--');
+    $('scan-care-list').replaceChildren();
+    $('scan-extra').replaceChildren();
+    texto('camera-subject-label', 'Sin identificar');
+  }
+
+  function capturar() {
+    const video = $('camera-video'), img = $('scanner-image');
+    const enVivo = !video.classList.contains('hidden');
+    const fuente = enVivo ? video : img;
+    const w = enVivo ? video.videoWidth : img.naturalWidth;
+    const h = enVivo ? video.videoHeight : img.naturalHeight;
+    if ((!enVivo && !hayFoto) || !w) return null;
+    const k = Math.min(1, 1024 / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k);
+    c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(fuente, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  }
+
+  const PEDIDO = `Identifica la fruta (o la planta frutal o cultivo) de la foto, considerando las que existen en Bolivia, incluidas las nativas (achachairú, copoazú, asaí, majo, guapurú, ocoró, tumbo, pacay, chirimoya, tuna, lúcuma, etc.), además de café y cacao.
+No adivines: si no hay fruta ni planta, la imagen no es clara o no se cultiva ni crece en Bolivia, responde encontrado=false y explica en "motivo".
+Responde en español, solo JSON:
+{"encontrado":true,"motivo":"","nombre":"","cientifico":"","confianza":0,"estado":"madurez o estado visible","regiones":"zonas de Bolivia","temporada":"","temperatura":"","humedad_suelo":"","riego":"","usos":"usos y valor nutritivo","cuidados":["","",""],"plagas":""}`;
+
+  async function escanear() {
+    if (ocupado) return;
+    const clave = $('api-key').value.trim();
+    if (!clave) return progreso(0, 'Pega tu clave de Gemini para poder escanear.', 'FALTA LA CLAVE');
+    const foto = capturar();
+    if (!foto) return progreso(0, 'Activa la cámara o sube una foto primero.', 'SIN IMAGEN');
+
+    ocupado = true;
+    limpiarFicha('Analizando...', 'Reconociendo la fruta');
+    progreso(40, 'Enviando imagen para reconocimiento...', 'ESCANEANDO...');
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: PEDIDO }, { inline_data: { mime_type: 'image/jpeg', data: foto } }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) throw new Error(res.status === 429 ? 'límite de uso alcanzado, espera un momento' : 'error ' + res.status + ', revisa la clave');
+      const data = await res.json();
+      const r = JSON.parse(data.candidates[0].content.parts.map(p => p.text || '').join(''));
+      mostrar(r);
+      try { localStorage.setItem('gemini-key', clave); } catch (e) {}
+    } catch (err) {
+      limpiarFicha('No se pudo escanear', err.message);
+      progreso(0, 'Falló el reconocimiento: ' + err.message, 'ERROR');
+    } finally {
+      ocupado = false;
+    }
+  }
+
+  function mostrar(r) {
+    if (!r.encontrado) {
+      limpiarFicha('Fruta no reconocida', r.motivo || 'Acerca la fruta y mejora la luz.');
+      return progreso(100, 'No se reconoció una fruta de Bolivia.', 'NO RECONOCIDA');
+    }
+    limpiarFicha(`${r.nombre} (${r.cientifico})`, 'Estado observado: ' + r.estado);
+    ultimo = r;
+    texto('scan-confidence-badge', `Confianza estimada: ${r.confianza}%`);
+    texto('scan-pest-alert', r.plagas);
+    texto('camera-subject-label', r.nombre);
+    (r.cuidados || []).forEach(t => {
+      const li = document.createElement('li');
+      li.textContent = t;
+      $('scan-care-list').appendChild(li);
+    });
+    [['Dónde se produce', r.regiones], ['Temporada', r.temporada], ['Temperatura ideal', r.temperatura],
+     ['Humedad del suelo', r.humedad_suelo], ['Riego', r.riego], ['Usos y nutrición', r.usos]].forEach(([k, v]) => {
+      const p = document.createElement('p'), b = document.createElement('strong');
+      b.textContent = k + ': ';
+      p.append(b, v || '--');
+      $('scan-extra').appendChild(p);
+    });
+    progreso(100, 'Reconocimiento listo: ' + r.nombre, r.nombre.toUpperCase());
+  }
+
+  window.startPlantScan = escanear;
+
+  window.toggleRealCamera = async function () {
+    const video = $('camera-video'), img = $('scanner-image'), btn = $('camera-toggle-btn');
+    if (video.srcObject) {
+      video.srcObject.getTracks().forEach(t => t.stop());
+      video.srcObject = null;
+      video.classList.add('hidden');
+      img.classList.remove('hidden');
+      btn.textContent = '🎥 Activar Cámara';
+      texto('camera-mode-tag', '● CÁMARA APAGADA');
+      return;
+    }
+    try {
+      video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+      video.classList.remove('hidden');
+      img.classList.add('hidden');
+      btn.textContent = '⏹ Detener Cámara';
+      texto('camera-mode-tag', '● CÁMARA EN VIVO');
+      progreso(0, 'Enfoca la fruta y pulsa "Escanear Planta".', 'ENFOCA LA FRUTA');
+    } catch (e) {
+      progreso(0, 'No se pudo abrir la cámara. Revisa el permiso o sube una foto.', 'SIN CÁMARA');
+    }
+  };
+
+  window.handlePhotoUpload = function (ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    if ($('camera-video').srcObject) window.toggleRealCamera();
+    const img = $('scanner-image');
+    const lector = new FileReader();
+    lector.onload = () => {
+      img.onload = () => { hayFoto = true; img.onload = null; escanear(); };
+      img.src = lector.result;
+      texto('camera-mode-tag', '● FOTO SUBIDA');
+    };
+    lector.readAsDataURL(file);
+    ev.target.value = '';
+  };
+
+  window.saveScanToHistory = function () {
+    if (!ultimo) return progreso(0, 'Primero escanea una fruta.', 'SIN RESULTADO');
+    scanHistory.unshift(`${nowTimeBot()} - ${ultimo.nombre} (${ultimo.confianza}%)`);
+    scanHistory.splice(6);
+    renderScanHistory();
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const muestra = document.querySelector('.sample-btn');
+    if (muestra) muestra.parentElement.remove();
+    const img = $('scanner-image');
+    img.onerror = null;
+    img.removeAttribute('src');
+    img.alt = 'Activa la cámara o sube una foto';
+    $('camera-vigor-val').closest('.font-mono').remove();
+
+    const caja = document.createElement('label');
+    caja.className = 'block text-xs font-bold text-slate-700';
+    caja.textContent = 'AQ.Ab8RN6Kp3tF7yp45BJ2KSJuA1voA2_szvmwuNTqqRUsEpTB7iQ ';
+    const input = document.createElement('input');
+    input.id = 'api-key';
+    input.type = 'password';
+    input.className = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2';
+    try { input.value = localStorage.getItem('gemini-key') || 'AQ.Ab8RN6Kp3tF7yp45BJ2KSJuA1voA2_szvmwuNTqqRUsEpTB7iQ'; } catch (e) {}
+    caja.appendChild(input);
+    $('scanner-image').closest('.split-grid-even').before(caja);
+
+    const extra = document.createElement('div');
+    extra.id = 'scan-extra';
+    extra.className = 'space-y-1 text-xs text-slate-800';
+    $('scan-pest-alert').parentElement.before(extra);
+
+    clearScanHistory();
+    limpiarFicha('Aún no escaneaste nada', 'Activa la cámara o sube una foto de una fruta.');
+    progreso(0, 'Esperando imagen.', 'LISTO PARA ESCANEAR');
+    texto('camera-mode-tag', '● CÁMARA APAGADA');
+  });
+})();
+</script>
+</body>
+</html>

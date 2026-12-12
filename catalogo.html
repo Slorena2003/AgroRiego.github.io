@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo y Kits Modulares | Sistema de Riego Automatizado - Caranavi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(145deg, #022c22 0%, #064e3b 45%, #0c4a6e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Barra de navegación horizontal limpia y adaptable en móvil y escritorio */
+        .nav-scroll {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .nav-pill-active {
+            background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.55);
+        }
+        /* Superficies con transparencia equilibrada (glassmorphism luminoso) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.80);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.93);
+            transform: translateY(-5px);
+        }
+        /* Animaciones ambientales suaves de fondo */
+        @keyframes aurora-float {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(24px, -18px) scale(1.07); }
+        }
+        @keyframes aurora-float-reverse {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(-22px, 16px) scale(1.06); }
+        }
+        @keyframes gentle-bob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .aurora-orb-1 {
+            animation: aurora-float 11s ease-in-out infinite;
+        }
+        .aurora-orb-2 {
+            animation: aurora-float-reverse 13s ease-in-out infinite;
+        }
+        .animate-bob {
+            animation: gentle-bob 3.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950 relative flex flex-col justify-between">
+
+    <!-- Orbes luminosos animados de fondo para dar profundidad detrás de las transparencias -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="aurora-orb-1 absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="aurora-orb-2 absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-sky-400/20 blur-3xl"></div>
+        <div class="aurora-orb-1 absolute bottom-0 left-1/3 w-80 h-80 rounded-full bg-teal-300/15 blur-3xl"></div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR ESTÉTICA Y RESPONSIVA (MÓVIL + LAPTOP)       -->
+    <!-- ========================================================================= -->
+    <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+
+            <!-- Identidad del Proyecto + Botón Menú Móvil -->
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-2.5 group">
+                    <div class="animate-bob w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-slate-950 shadow-md shrink-0 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                            <path d="M12 11v6"></path>
+                            <path d="M9.5 14.5L12 17l2.5-2.5"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-extrabold tracking-widest uppercase text-emerald-300 leading-none">
+                            Caranavi • Bolivia
+                        </span>
+                        <span class="font-display text-base sm:text-lg font-bold text-white tracking-tight">
+                            AgroRiego Inteligente
+                        </span>
+                    </div>
+                </a>
+
+                <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()"
+                    class="lg:hidden inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 transition cursor-pointer">
+                    <span>Secciones</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Pestañas de Navegación Ordenadas por Página -->
+            <nav id="main-nav-links" class="hidden lg:flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5 bg-white/5 lg:bg-slate-900/85 p-1.5 rounded-2xl border border-white/10 nav-scroll overflow-x-auto">
+                <a href="index.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Inicio / Carátula</span>
+                </a>
+                <a href="catalogo.html"
+                    class="nav-pill-active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📦</span>
+                    <span>Catálogo y Kits</span>
+                </a>
+                <a href="cotizador.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🧮</span>
+                    <span>Cotizador</span>
+                </a>
+                <a href="monitoreo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📡</span>
+                    <span>Monitoreo Vivo</span>
+                </a>
+                <a href="postventa.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🛠️</span>
+                    <span>Postventa</span>
+                </a>
+                <a href="flujo_caja.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📈</span>
+                    <span>Flujo de Caja</span>
+                </a>
+                <a href="cultivos.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🌿</span>
+                    <span>Cultivos y Clima</span>
+                </a>
+                <a href="juego.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-400/15 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🎮</span>
+                    <span>Aprende Jugando</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- CONTENIDO PRINCIPAL: CATÁLOGO DE SOLUCIONES Y KITS MODULARES              -->
+    <!-- ========================================================================= -->
+    <main class="relative z-10 max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-8 flex flex-col gap-6 sm:gap-7">
+
+        <!-- HERO DE LA SECCIÓN: UTILIDAD PRÁCTICA Y PRODUCTO BASE DEL PROYECTO -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-8 shadow-2xl border border-white/50 border-t-4 border-t-emerald-400 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-3xl">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-emerald-100/90 text-emerald-900 text-xs font-extrabold px-3 py-1 rounded-full border border-emerald-300/70">
+                        Oferta Tecnológica Modular • Caranavi
+                    </span>
+                    <span class="bg-amber-100/90 text-amber-950 text-xs font-extrabold px-3 py-1 rounded-full border border-amber-300/70">
+                        Unidad Estándar: 0,25 ha (2 Sectores)
+                    </span>
+                </div>
+
+                <h1 class="font-display text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
+                    Catálogo de Kits Modulares de Riego Automatizado
+                </h1>
+
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Elige el paquete técnico adecuado según el tipo de cultivo y topografía de tu parcela en Caranavi. Todos los kits operan en <strong>circuito cerrado inteligente</strong> (Sensor de Humedad → Controlador → Electroválvula 24 V → Goteo) e incluyen <strong>instalación en campo, pruebas de uniformidad y capacitación al productor</strong>.
+                </p>
+
+                <!-- 3 Beneficios Prácticos para el Productor -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+                    <div class="bg-white/75 border border-white/90 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-sm">
+                        <span class="text-lg">💧</span>
+                        <span class="font-bold text-slate-800">Ahorra ~50% de agua frente a riego manual</span>
+                    </div>
+                    <div class="bg-white/75 border border-white/90 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-sm">
+                        <span class="text-lg">⛰️</span>
+                        <span class="font-bold text-slate-800">Riego sectorizado para laderas yungueñas</span>
+                    </div>
+                    <div class="bg-white/75 border border-white/90 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-sm">
+                        <span class="text-lg">🛡️</span>
+                        <span class="font-bold text-slate-800">6 meses de garantía y soporte técnico</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta Resumen del Paquete Base -->
+            <div class="bg-slate-950/90 text-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-400/50 shadow-xl w-full lg:w-80 shrink-0 flex flex-col justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                        Costo Referencial del Estudio
+                    </span>
+                    <p class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">
+                        Bs 12.500
+                    </p>
+                    <p class="text-xs text-emerald-300 font-semibold mt-0.5">
+                        Cobertura: 0,25 ha • 2 sectores independientes
+                    </p>
+                </div>
+
+                <div class="bg-white/10 rounded-2xl p-3 text-xs space-y-1 border border-white/10">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Tramo 1 (50% ref.):</span>
+                        <strong class="text-white">Bs 6.250</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Tramo 2 (50% ref.):</span>
+                        <strong class="text-emerald-300">Bs 6.250</strong>
+                    </div>
+                </div>
+
+                <a href="cotizador.html"
+                    class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-display font-bold text-sm py-2.5 px-4 rounded-xl text-center shadow transition">
+                    Simular en Cotizador →
+                </a>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BARRA DE FILTROS INTERACTIVOS POR TIPO DE PARCELA O NECESIDAD         -->
+        <!-- ===================================================================== -->
+        <section class="glass-panel rounded-3xl p-4 sm:px-6 shadow-xl border border-white/50 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-800">
+                <span class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold uppercase">Filtrar</span>
+                <span>Selecciona el perfil de tu parcela en Caranavi:</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2" id="filter-buttons">
+                <button type="button" onclick="filterKits('todos', this)"
+                    class="filter-btn bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl shadow cursor-pointer transition">
+                    Todos los Paquetes (4)
+                </button>
+                <button type="button" onclick="filterKits('base', this)"
+                    class="filter-btn bg-white/80 hover:bg-white text-slate-700 font-bold text-xs px-4 py-2 rounded-xl border border-slate-200 cursor-pointer transition">
+                    Parcela Estándar 0,25 ha
+                </button>
+                <button type="button" onclick="filterKits('ladera', this)"
+                    class="filter-btn bg-white/80 hover:bg-white text-slate-700 font-bold text-xs px-4 py-2 rounded-xl border border-slate-200 cursor-pointer transition">
+                    Café y Cítricos en Ladera
+                </button>
+                <button type="button" onclick="filterKits('vivero', this)"
+                    class="filter-btn bg-white/80 hover:bg-white text-slate-700 font-bold text-xs px-4 py-2 rounded-xl border border-slate-200 cursor-pointer transition">
+                    Viveros y Hortalizas
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- CUADRÍCULA DE KITS MODULARES                                          -->
+        <!-- ===================================================================== -->
+        <section id="kits-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            <!-- Las tarjetas se renderizan dinámicamente con JavaScript -->
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- DESGLOSE TÉCNICO DE COMPONENTES DEL KIT BASE (0,25 HA)                -->
+        <!-- ===================================================================== -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50 border-t-4 border-t-sky-500">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="bg-sky-100/90 text-sky-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase border border-sky-300/60">
+                        Especificación Técnica del Sistema
+                    </span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        ¿Qué incluye exactamente el Sistema Base de 0,25 ha?
+                    </h2>
+                </div>
+                <span class="text-xs font-bold text-slate-700 bg-white/80 px-3 py-1.5 rounded-xl border border-slate-200">
+                    Dimensionado para 2 sectores de riego alternado
+                </span>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200/90 shadow-sm">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="py-3 px-4 font-bold">Componente / Subsistema</th>
+                            <th class="py-3 px-4 font-bold">Utilidad Práctica en el Campo</th>
+                            <th class="py-3 px-4 font-bold text-center">Cantidad</th>
+                            <th class="py-3 px-4 font-bold">Adaptación a Caranavi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white/95">
+                        <tr class="hover:bg-emerald-50/70 transition">
+                            <td class="py-3 px-4 font-bold text-slate-900">🌱 Sensores de humedad de suelo</td>
+                            <td class="py-3 px-4 text-slate-600">Detectan cuándo la raíz necesita agua y detienen el riego al llegar al nivel óptimo.</td>
+                            <td class="py-3 px-4 text-center font-extrabold text-emerald-700">2 und.</td>
+                            <td class="py-3 px-4 text-slate-600">1 sensor por sector, calibrado según suelo franco o arcilloso.</td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/70 transition">
+                            <td class="py-3 px-4 font-bold text-slate-900">🎛️ Unidad central de control</td>
+                            <td class="py-3 px-4 text-slate-600">Microcontrolador y relés que automatizan el encendido sin intervención manual.</td>
+                            <td class="py-3 px-4 text-center font-extrabold text-emerald-700">1 und.</td>
+                            <td class="py-3 px-4 text-slate-600">Gabinete sellado resistente a la alta humedad y polvo de los Yungas.</td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/70 transition">
+                            <td class="py-3 px-4 font-bold text-slate-900">🔌 Electroválvulas de 24 V</td>
+                            <td class="py-3 px-4 text-slate-600">Abren y cierran el paso de agua por sector de manera independiente.</td>
+                            <td class="py-3 px-4 text-center font-extrabold text-emerald-700">2 und.</td>
+                            <td class="py-3 px-4 text-slate-600">Permiten regar por turnos cuando el caudal de la fuente es limitado.</td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/70 transition">
+                            <td class="py-3 px-4 font-bold text-slate-900">🚰 Tubería principal de polietileno</td>
+                            <td class="py-3 px-4 text-slate-600">Conduce el agua desde el tanque o toma hasta las cabeceras de cultivo.</td>
+                            <td class="py-3 px-4 text-center font-extrabold text-emerald-700">50 m</td>
+                            <td class="py-3 px-4 text-slate-600">Material flexible y durable para terrenos con desnivel.</td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/70 transition">
+                            <td class="py-3 px-4 font-bold text-slate-900">💧 Cinta o manguera de goteo</td>
+                            <td class="py-3 px-4 text-slate-600">Entrega gota a gota directo en la raíz, evitando evaporación y malezas.</td>
+                            <td class="py-3 px-4 text-center font-extrabold text-emerald-700">1.650 m</td>
+                            <td class="py-3 px-4 text-slate-600">Cobertura completa para 2.500 m² (0,25 hectáreas).</td>
+                        </tr>
+                        <tr class="hover:bg-emerald-50/70 transition">
+                            <td class="py-3 px-4 font-bold text-slate-900">🧽 Filtro de malla/disco + Accesorios</td>
+                            <td class="py-3 px-4 text-slate-600">Retiene arena y hojas pequeñas para que los goteros nunca se tapen.</td>
+                            <td class="py-3 px-4 text-center font-extrabold text-emerald-700">1 filtro + kit</td>
+                            <td class="py-3 px-4 text-slate-600">Indispensable para aguas de vertiente o quebrada en Caranavi.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Notas Clave para el Comprador -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-xs">
+                <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 text-amber-950">
+                    <p class="font-extrabold uppercase text-[11px] text-amber-800 mb-1">📊 Estructura Financiera del Modelo</p>
+                    <p>El estudio contempla un esquema referencial dividido en dos etapas (<strong>50% inicial y 50% al concluir montaje y pruebas</strong>) y analiza el potencial de trabajo asociativo en Caranavi.</p>
+                </div>
+                <div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-3.5 text-sky-950">
+                    <p class="font-extrabold uppercase text-[11px] text-sky-800 mb-1">⚙️ Criterio de Impulsión Hídrica</p>
+                    <p>El diseño base prioriza el aprovechamiento por gravedad cuando existe desnivel favorable; cuando la fuente se ubica por debajo, se evalúa una bomba de forma independiente.</p>
+                </div>
+                <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 text-emerald-950">
+                    <p class="font-extrabold uppercase text-[11px] text-emerald-800 mb-1">🎓 Alcance Operativo y Capacitación</p>
+                    <p>La propuesta considera no solo el hardware, sino también el montaje en parcela, la calibración de sensores y la transferencia de conocimientos básicos al productor.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- PIE DE PÁGINA INSTITUCIONAL (CARRERA Y GESTIÓN SOLICITADAS)               -->
+    <!-- ========================================================================= -->
+    <footer class="relative z-10 bg-slate-950/85 backdrop-blur-xl border-t border-white/10 text-slate-300 mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5 text-center sm:text-left">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <div>
+                    <p class="font-bold text-white">
+                        Carrera de Administración de Empresas • Universidad Mayor de San Andrés
+                    </p>
+                    <p class="text-slate-400 text-[11px]">
+                        Sistema de Riego Automatizado por Goteo con Sensores de Humedad — Caranavi, La Paz
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-extrabold px-3.5 py-1.5 rounded-full">
+                    Gestión 2026
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL INTERACTIVO DE FICHA TÉCNICA Y PRE-COTIZACIÓN DEL KIT               -->
+    <!-- ========================================================================= -->
+    <div id="kit-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-emerald-500 relative max-h-[90vh] overflow-y-auto">
+            <button type="button" onclick="closeKitModal()" aria-label="Cerrar ventana"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center cursor-pointer transition">
+                ✕
+            </button>
+
+            <div class="flex items-center gap-3 mb-3 pr-8">
+                <div id="modal-kit-icon" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shrink-0">
+                    📦
+                </div>
+                <div>
+                    <span id="modal-kit-tag" class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                        Kit Modular
+                    </span>
+                    <h3 id="modal-kit-title" class="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-tight mt-0.5">
+                        Título del Kit
+                    </h3>
+                </div>
+            </div>
+
+            <p id="modal-kit-desc" class="text-slate-600 text-xs sm:text-sm mb-4 leading-relaxed"></p>
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-4">
+                <p class="text-xs font-extrabold text-slate-700 uppercase mb-2">Alcance Técnico y Equipamiento Incluido:</p>
+                <ul id="modal-kit-specs" class="space-y-1.5 text-xs sm:text-sm text-slate-700"></ul>
+            </div>
+
+            <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-4">
+                <div>
+                    <p class="text-[11px] font-bold text-emerald-700 uppercase">Valor Referencial del Estudio</p>
+                    <p id="modal-kit-price" class="font-display text-2xl font-bold text-emerald-900">Bs 12.500</p>
+                </div>
+                <div class="text-right text-xs text-slate-600">
+                    <p>Tramo 1 (50%): <strong id="modal-installment-1">Bs 6.250</strong></p>
+                    <p>Tramo 2 (50%): <strong id="modal-installment-2">Bs 6.250</strong></p>
+                </div>
+            </div>
+
+            <div id="quote-confirmation" class="hidden bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold rounded-2xl p-3 mb-3">
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="registerQuoteInterest()"
+                    class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-display text-sm sm:text-base py-3 rounded-2xl shadow-lg transition cursor-pointer">
+                    📌 Marcar Configuración
+                </button>
+                <a href="cotizador.html"
+                    class="flex-1 bg-slate-900 hover:bg-sky-700 text-white font-display text-sm sm:text-base py-3 rounded-2xl shadow-lg transition text-center flex items-center justify-center">
+                    Simular en Cotizador →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // MENÚ MÓVIL RESPONSIVO
+        // =====================================================================
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-nav-links');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        // =====================================================================
+        // CATÁLOGO DE KITS MODULARES BASADO EN EL INFORME TÉCNICO (CARANAVI)
+        // =====================================================================
+        const kitsData = [
+            {
+                id: 'kit-base-025',
+                icon: '🌿',
+                category: 'base',
+                badge: 'Paquete Base del Estudio',
+                badgeStyle: 'bg-emerald-100 text-emerald-800',
+                accentGrad: 'from-emerald-500 to-teal-600',
+                name: 'Kit Riego Automatizado Base (0,25 ha)',
+                surface: '0,25 Hectáreas (2.500 m²) • 2 Sectores',
+                crops: 'Café, Cítricos, Cacao y Parcelas Mixtas',
+                price: 12500,
+                priceLabel: 'Bs 12.500',
+                summary: 'Configuración estándar validada para productores de Caranavi: automatiza dos sectores independientes mediante sensores de humedad en suelo, unidad de control y electroválvulas de 24 V.',
+                specs: [
+                    '2 sensores de humedad de suelo + 1 unidad de control con microcontrolador',
+                    '2 electroválvulas de 24 V + fuente de alimentación, cables y protecciones',
+                    '50 m de tubería principal de polietileno + 1.650 m de cinta/manguera de goteo',
+                    '1 filtro de malla/disco + lote completo de conectores y accesorios',
+                    'Contempla montaje en parcela, pruebas hidráulicas, orientación básica y 6 meses de garantía referencial'
+                ]
+            },
+            {
+                id: 'kit-ladera-yungas',
+                icon: '⛰️',
+                category: 'ladera',
+                badge: 'Especial para Pendientes',
+                badgeStyle: 'bg-amber-100 text-amber-900',
+                accentGrad: 'from-amber-500 to-orange-600',
+                name: 'Módulo Ladera Yungueña (Café y Cítricos)',
+                surface: '0,25 Hectáreas • Terreno Inclinado',
+                crops: 'Café de Altura y Mandarina / Naranja',
+                price: 12500,
+                priceLabel: 'Bs 12.500',
+                summary: 'Adaptado a la topografía accidentada de Caranavi. La sectorización alternada evita el encharcamiento en la parte baja y asegura humedad uniforme en la zona alta de la ladera.',
+                specs: [
+                    'Ubicación estratégica de 2 sensores en puntos críticos de retención de humedad',
+                    'Riego alternado por turnos para aprovechar la presión natural disponible',
+                    '1.650 m de líneas de goteo y 50 m de conducción principal ajustados al relieve',
+                    'Filtro de malla/disco para retener sedimentos propios de vertientes de montaña',
+                    'Considera bomba de impulsión aparte cuando la fuente no cuenta con altura suficiente'
+                ]
+            },
+            {
+                id: 'kit-vivero-huerto',
+                icon: '🌱',
+                category: 'vivero',
+                badge: 'Alta Frecuencia y Precisión',
+                badgeStyle: 'bg-sky-100 text-sky-800',
+                accentGrad: 'from-sky-500 to-indigo-600',
+                name: 'Módulo Vivero, Almácigo y Hortalizas',
+                surface: 'Hasta 0,25 ha • Respuesta Rápida',
+                crops: 'Plantines de Café/Cacao, Tomate y Hortalizas',
+                price: 12500,
+                priceLabel: 'Bs 12.500',
+                summary: 'Diseñado para viveros y cultivos de raíz superficial donde la evaporación diaria exige pulsos cortos y frecuentes para evitar estrés hídrico o pudrición radicular.',
+                specs: [
+                    'Monitoreo continuo de humedad con respuesta automática ante variaciones térmicas',
+                    '2 electroválvulas de 24 V para separar bancales con distinta necesidad de agua',
+                    'Distribución localizada que reduce el crecimiento de malezas y enfermedades foliares',
+                    'Guía práctica para ajuste de umbrales de humedad y limpieza de filtros'
+                ]
+            },
+            {
+                id: 'kit-bomba-mantenimiento',
+                icon: '⚙️',
+                category: 'ladera',
+                badge: 'Variables Adicionales',
+                badgeStyle: 'bg-purple-100 text-purple-800',
+                accentGrad: 'from-purple-500 to-fuchsia-600',
+                name: 'Complementos: Bombeo y Mantenimiento',
+                surface: 'Adicionales al Sistema Base',
+                crops: 'Parcelas sin Presión Natural o Plan Anual',
+                price: 0,
+                priceLabel: 'Evaluación Aparte',
+                summary: 'Elementos y rutinas adicionales considerados en el estudio cuando la fuente de agua está en cota baja o cuando se evalúa el mantenimiento preventivo periódico.',
+                specs: [
+                    'Equipo de bombeo: analizado por separado según desnivel, caudal y disponibilidad energética',
+                    'Rutina de mantenimiento preventivo: lavado de filtros, revisión de válvulas y recalibración',
+                    'Escenarios de articulación y escala para asociaciones agrícolas de Caranavi'
+                ]
+            }
+        ];
+
+        let activeKit = null;
+
+        function filterKits(category, clickedBtn) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = 'filter-btn bg-white/80 hover:bg-white text-slate-700 font-bold text-xs px-4 py-2 rounded-xl border border-slate-200 cursor-pointer transition';
+            });
+            if (clickedBtn) {
+                clickedBtn.className = 'filter-btn bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl shadow cursor-pointer transition';
+            }
+
+            const filtered = category === 'todos'
+                ? kitsData
+                : kitsData.filter(k => k.category === category);
+
+            renderKits(filtered);
+        }
+
+        function renderKits(list) {
+            const grid = document.getElementById('kits-grid');
+            grid.innerHTML = '';
+
+            list.forEach(kit => {
+                const card = document.createElement('article');
+                card.className = 'glass-card rounded-3xl p-5 sm:p-6 shadow-xl border border-white/60 hover:border-emerald-400 flex flex-col justify-between';
+
+                const previewItems = kit.specs.slice(0, 3).map(spec => `
+                    <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
+                        <span class="text-emerald-600 font-extrabold mt-0.5">✓</span>
+                        <span>${spec}</span>
+                    </li>
+                `).join('');
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${kit.accentGrad} text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                                    ${kit.icon}
+                                </div>
+                                <div>
+                                    <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${kit.badgeStyle}">
+                                        ${kit.badge}
+                                    </span>
+                                    <h3 class="font-display text-xl font-bold text-slate-900 leading-snug mt-0.5">
+                                        ${kit.name}
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 text-[11px] font-bold text-slate-700 mb-3">
+                            <span class="bg-white/80 px-2.5 py-1 rounded-lg border border-slate-200/80">📐 ${kit.surface}</span>
+                            <span class="bg-white/80 px-2.5 py-1 rounded-lg border border-slate-200/80">🌾 ${kit.crops}</span>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
+                            ${kit.summary}
+                        </p>
+
+                        <ul class="space-y-1.5 bg-white/70 p-3.5 rounded-2xl border border-white/90 mb-5">
+                            ${previewItems}
+                        </ul>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-300/60 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[10px] font-extrabold text-slate-500 uppercase">Valor Referencial</p>
+                            <p class="font-display text-xl sm:text-2xl font-bold text-emerald-800">${kit.priceLabel}</p>
+                        </div>
+
+                        <button type="button" onclick="openKitModal('${kit.id}')"
+                            class="bg-slate-900 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow transition cursor-pointer">
+                            Ver Ficha Técnica →
+                        </button>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function openKitModal(kitId) {
+            const kit = kitsData.find(k => k.id === kitId);
+            if (!kit) return;
+            activeKit = kit;
+
+            document.getElementById('modal-kit-icon').textContent = kit.icon;
+            document.getElementById('modal-kit-tag').textContent = kit.badge;
+            document.getElementById('modal-kit-title').textContent = kit.name;
+            document.getElementById('modal-kit-desc').textContent = kit.summary;
+            document.getElementById('modal-kit-price').textContent = kit.priceLabel;
+
+            if (kit.price > 0) {
+                const half = (kit.price / 2).toLocaleString('es-BO');
+                document.getElementById('modal-installment-1').textContent = `Bs ${half}`;
+                document.getElementById('modal-installment-2').textContent = `Bs ${half}`;
+            } else {
+                document.getElementById('modal-installment-1').textContent = 'Según caso';
+                document.getElementById('modal-installment-2').textContent = 'Según caso';
+            }
+
+            const specsList = document.getElementById('modal-kit-specs');
+            specsList.innerHTML = kit.specs.map(item => `
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-600 font-bold">•</span>
+                    <span>${item}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('quote-confirmation').classList.add('hidden');
+            document.getElementById('kit-modal').classList.remove('hidden');
+        }
+
+        function closeKitModal() {
+            document.getElementById('kit-modal').classList.add('hidden');
+        }
+
+        function registerQuoteInterest() {
+            if (!activeKit) return;
+            const box = document.getElementById('quote-confirmation');
+            box.textContent = `📌 Configuración "${activeKit.name}" (${activeKit.priceLabel}) marcada para revisión. Puedes simular variables de superficie y pendiente en el Cotizador.`;
+            box.classList.remove('hidden');
+        }
+
+        window.onload = function() {
+            renderKits(kitsData);
+        };
+    </script>
+</body>
+</html>

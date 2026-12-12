@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flujo de Caja Proyectado | Sistema de Riego Automatizado - Caranavi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(145deg, #022c22 0%, #064e3b 45%, #0c4a6e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .nav-scroll {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .nav-pill-active {
+            background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.55);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.94);
+            transform: translateY(-4px);
+        }
+        input[type="range"].custom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981 0%, #0ea5e9 100%);
+            outline: none;
+        }
+        input[type="range"].custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #047857;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+        @keyframes aurora-float {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(22px, -16px) scale(1.06); }
+        }
+        .aurora-orb {
+            animation: aurora-float 12s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950 relative flex flex-col justify-between min-h-screen">
+
+    <!-- Orbes ambientales -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="aurora-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="aurora-orb absolute top-1/2 -right-24 w-96 h-96 rounded-full bg-sky-400/20 blur-3xl"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR UNIFICADA                                -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+
+            <div class="flex items-center justify-between min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 via-teal-400 to-sky-400 flex items-center justify-center text-slate-950 shadow-md shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                            <path d="M12 11v6"></path>
+                            <path d="M9.5 14.5L12 17l2.5-2.5"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-extrabold tracking-widest uppercase text-emerald-300 leading-none truncate">
+                            Caranavi • Bolivia
+                        </span>
+                        <span class="font-display text-base sm:text-lg font-bold text-white tracking-tight truncate block">
+                            AgroRiego Inteligente
+                        </span>
+                    </div>
+                </a>
+
+                <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()"
+                    class="lg:hidden inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 transition cursor-pointer shrink-0">
+                    <span>Pestañas</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <nav id="main-nav-links" class="hidden lg:flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5 bg-white/5 lg:bg-slate-900/85 p-1.5 rounded-2xl border border-white/10 nav-scroll overflow-x-auto max-w-full">
+                <a href="index.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Inicio / Carátula</span>
+                </a>
+                <a href="catalogo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📦</span>
+                    <span>Catálogo y Kits</span>
+                </a>
+                <a href="cotizador.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🧮</span>
+                    <span>Cotizador</span>
+                </a>
+                <a href="monitoreo.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📡</span>
+                    <span>Monitoreo Vivo</span>
+                </a>
+                <a href="postventa.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🛠️</span>
+                    <span>Postventa</span>
+                </a>
+                <a href="flujo_caja.html"
+                    class="nav-pill-active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>📈</span>
+                    <span>Flujo de Caja</span>
+                </a>
+                <a href="cultivos.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🌿</span>
+                    <span>Cultivos y Clima</span>
+                </a>
+                <a href="juego.html"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-400/15 whitespace-nowrap transition flex items-center gap-1.5">
+                    <span>🎮</span>
+                    <span>Aprende Jugando</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENIDO PRINCIPAL: EVALUACIÓN FINANCIERA Y FLUJO DE CAJA PROYECTADO  -->
+    <!-- ===================================================================== -->
+    <main class="relative z-10 max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-7 flex flex-col gap-6">
+
+        <!-- HERO FINANCIERO CON IMAGEN Y RESUMEN DE EVALUACIÓN DE PROYECTOS -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50 border-t-4 border-t-emerald-400 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-7 space-y-3 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-3 py-1 rounded-full border border-emerald-300/70">
+                        Preparación y Evaluación de Proyectos • UMSA
+                    </span>
+                    <span class="bg-sky-100 text-sky-900 text-[11px] font-extrabold px-3 py-1 rounded-full border border-sky-300/70">
+                        Simulación en Bolivianos (Bs)
+                    </span>
+                </div>
+
+                <h1 class="font-display text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
+                    Flujo de Caja Proyectado y Viabilidad Económica
+                </h1>
+
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Analiza cómo evoluciona el <strong>flujo de caja neto</strong> y el <strong>flujo acumulado</strong> de una parcela de <strong>0,25 ha (Bs 12.500 referenciales)</strong> en Caranavi. Ajusta la demanda mensual de kits/servicios, el precio unitario referencial y el escenario de mercado para evaluar ingresos, egresos y recuperación de la inversión.
+                </p>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="applyScenario('conservador')"
+                        class="bg-white/90 hover:bg-amber-50 text-slate-800 border border-slate-200 hover:border-amber-400 font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                        📉 Escenario Conservador
+                    </button>
+                    <button type="button" onclick="applyScenario('base')"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                        📊 Escenario Base (Caranavi)
+                    </button>
+                    <button type="button" onclick="applyScenario('expansion')"
+                        class="bg-white/90 hover:bg-sky-50 text-slate-800 border border-slate-200 hover:border-sky-400 font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                        🚀 Escenario Expansión Asociativa
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-950 text-white rounded-3xl overflow-hidden shadow-xl border-2 border-emerald-400/40 relative min-h-[210px] flex flex-col justify-end">
+                <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80"
+                    onerror="this.src='https://placehold.co/800x450/064e3b/ecfdf5?text=Evaluacion+Financiera+Caranavi';"
+                    alt="Análisis financiero y proyección de flujo de caja"
+                    class="absolute inset-0 w-full h-full object-cover opacity-50">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent"></div>
+                <div class="relative z-10 p-5 space-y-1.5">
+                    <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                        Modelo Financiero Referencial
+                    </span>
+                    <h2 class="font-display text-xl font-bold text-white">
+                        Retorno y Sostenibilidad Operativa
+                    </h2>
+                    <p class="text-xs text-slate-200 leading-snug">
+                        Compara inversión inicial, costos operativos mensuales (ensamble, insumos, traslado y soporte) y margen neto proyectado.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- KPIs FINANCIEROS CLAVE                                                -->
+        <!-- ===================================================================== -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border border-white/60">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Inversión Inicial Estimada</p>
+                <p id="kpi-initial-capex" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Bs 18.000</p>
+                <p class="text-xs text-slate-600 mt-1">Adecuación, herramientas y arranque</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border border-white/60">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Ingresos Anuales Proy.</p>
+                <p id="kpi-annual-revenue" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800 mt-1">Bs 150.000</p>
+                <p id="kpi-monthly-units" class="text-xs text-emerald-700 font-semibold mt-1">1,0 kit/mes • Bs 12.500 ref.</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border border-white/60">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Flujo Neto Acumulado (12m)</p>
+                <p id="kpi-net-cashflow" class="font-display text-2xl sm:text-3xl font-bold text-sky-900 mt-1">Bs 42.000</p>
+                <p id="kpi-payback" class="text-xs text-sky-700 font-semibold mt-1">Recuperación estimada: Mes 5</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl border border-white/60">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Margen Operativo Prom.</p>
+                <p id="kpi-margin" class="font-display text-2xl sm:text-3xl font-bold text-amber-900 mt-1">40%</p>
+                <p class="text-xs text-slate-600 mt-1">Sobre ventas brutas proyectadas</p>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- CONTROLES INTERACTIVOS + GRÁFICO RESPONSIVO EN CANVAS (SVG/CANVAS)  -->
+        <!-- ===================================================================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+            <!-- Controles de Supuestos (5 cols) -->
+            <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/50 space-y-4">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+                        Variables de Sensibilidad
+                    </span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                        Ajusta los Supuestos del Proyecto
+                    </h2>
+                </div>
+
+                <!-- Kits colocados por mes -->
+                <div class="bg-white/85 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5">
+                    <div class="flex justify-between items-center text-xs font-extrabold text-slate-800">
+                        <label for="units-slider">📦 Kits / Proyectos por Mes</label>
+                        <span id="units-val" class="bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg font-display">1,0 kit/mes</span>
+                    </div>
+                    <input id="units-slider" type="range" min="0.5" max="3.0" step="0.5" value="1.0"
+                        oninput="recalculateCashflow()" class="w-full custom-slider cursor-pointer">
+                </div>
+
+                <!-- Precio referencial por kit -->
+                <div class="bg-white/85 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5">
+                    <div class="flex justify-between items-center text-xs font-extrabold text-slate-800">
+                        <label for="price-slider">💵 Precio Referencial por Kit (0,25 ha)</label>
+                        <span id="price-val" class="bg-sky-800 text-white px-2.5 py-0.5 rounded-lg font-display">Bs 12.500</span>
+                    </div>
+                    <input id="price-slider" type="range" min="10500" max="15000" step="500" value="12500"
+                        oninput="recalculateCashflow()" class="w-full custom-slider cursor-pointer">
+                </div>
+
+                <!-- Costo variable / operativo mensual -->
+                <div class="bg-white/85 rounded-2xl p-3.5 border border-white shadow-sm space-y-1.5">
+                    <div class="flex justify-between items-center text-xs font-extrabold text-slate-800">
+                        <label for="opex-slider">🛠️ Costo Operativo Mensual (Insumos + Campo)</label>
+                        <span id="opex-val" class="bg-amber-800 text-white px-2.5 py-0.5 rounded-lg font-display">Bs 7.500</span>
+                    </div>
+                    <input id="opex-slider" type="range" min="4000" max="16000" step="500" value="7500"
+                        oninput="recalculateCashflow()" class="w-full custom-slider cursor-pointer">
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-3.5 text-xs space-y-1">
+                    <p class="font-extrabold text-emerald-300 uppercase text-[10px]">Nota de Evaluación Académica</p>
+                    <p id="cashflow-interpretation" class="text-slate-200 leading-relaxed">
+                        Con 1,0 kit/mes a Bs 12.500 y costos operativos de Bs 7.500/mes, el margen mensual positivo permite absorber la inversión inicial en el transcurso del primer año.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Gráfico de Barras y Línea de Flujo Acumulado en Canvas Responsivo (7 cols) -->
+            <div class="lg:col-span-7 bg-slate-950/95 text-white rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-emerald-400/40 flex flex-col justify-between gap-4 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                            Proyección a 12 Meses • Bolivianos (Bs)
+                        </span>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">
+                            Flujo de Caja Mensual vs. Acumulado
+                        </h3>
+                    </div>
+
+                    <div class="flex items-center gap-3 text-[11px] font-bold">
+                        <span class="flex items-center gap-1.5 text-emerald-300">
+                            <span class="w-3 h-3 rounded-sm bg-emerald-400 inline-block"></span> Flujo Mes
+                        </span>
+                        <span class="flex items-center gap-1.5 text-sky-300">
+                            <span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Acumulado
+                        </span>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-64 sm:h-72">
+                    <canvas id="cashflowChartCanvas"></canvas>
+                </div>
+
+                <div class="text-[11px] text-slate-400 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-2.5">
+                    <span>Mes 0 considera inversión inicial de arranque (Bs 18.000).</span>
+                    <span>Valores referenciales sujetos a cotización final de insumos.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TABLA DETALLADA DE FLUJO DE CAJA MENSUAL (MES 0 A MES 12)             -->
+        <!-- ===================================================================== -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="bg-sky-100 text-sky-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase">
+                        Detalle Periodo por Periodo
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                        Tabla de Flujo de Caja Proyectado (12 Meses)
+                    </h2>
+                </div>
+                <span class="text-xs font-bold text-slate-600 bg-white/80 px-3 py-1.5 rounded-xl border border-slate-200">
+                    Moneda: Bolivianos (Bs)
+                </span>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="py-3 px-4 font-bold">Periodo</th>
+                            <th class="py-3 px-4 font-bold text-right">Ingresos (Bs)</th>
+                            <th class="py-3 px-4 font-bold text-right">Egresos / Inversión (Bs)</th>
+                            <th class="py-3 px-4 font-bold text-right">Flujo Neto (Bs)</th>
+                            <th class="py-3 px-4 font-bold text-right">Flujo Acumulado (Bs)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cashflow-table-body" class="divide-y divide-slate-200 bg-white/95"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PIE DE PÁGINA INSTITUCIONAL                                           -->
+    <!-- ===================================================================== -->
+    <footer class="relative z-10 bg-slate-950/85 backdrop-blur-xl border-t border-white/10 text-slate-300 mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5 text-center sm:text-left">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <div>
+                    <p class="font-bold text-white">
+                        Carrera de Administración de Empresas • Universidad Mayor de San Andrés
+                    </p>
+                    <p class="text-slate-400 text-[11px]">
+                        Sistema de Riego Automatizado por Goteo con Sensores de Humedad — Caranavi, La Paz
+                    </p>
+                </div>
+            </div>
+
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
+                Gestión 2026
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const nav = document.getElementById('main-nav-links');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        const INITIAL_CAPEX = 18000;
+        let monthlySeries = [];
+
+        function applyScenario(type) {
+            const uSlider = document.getElementById('units-slider');
+            const pSlider = document.getElementById('price-slider');
+            const oSlider = document.getElementById('opex-slider');
+
+            if (type === 'conservador') {
+                if (uSlider) uSlider.value = 0.5;
+                if (pSlider) pSlider.value = 12000;
+                if (oSlider) oSlider.value = 5500;
+            } else if (type === 'base') {
+                if (uSlider) uSlider.value = 1.0;
+                if (pSlider) pSlider.value = 12500;
+                if (oSlider) oSlider.value = 7500;
+            } else if (type === 'expansion') {
+                if (uSlider) uSlider.value = 2.0;
+                if (pSlider) pSlider.value = 12500;
+                if (oSlider) oSlider.value = 12000;
+            }
+            recalculateCashflow();
+        }
+
+        function recalculateCashflow() {
+            const units = parseFloat(document.getElementById('units-slider')?.value || '1.0');
+            const price = parseFloat(document.getElementById('price-slider')?.value || '12500');
+            const opex = parseFloat(document.getElementById('opex-slider')?.value || '7500');
+
+            const monthlyRevenue = Math.round(units * price);
+            const annualRevenue = monthlyRevenue * 12;
+            const monthlyNet = monthlyRevenue - opex;
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setText('units-val', `${units.toFixed(1).replace('.', ',')} kit/mes`);
+            setText('price-val', `Bs ${price.toLocaleString('es-BO')}`);
+            setText('opex-val', `Bs ${opex.toLocaleString('es-BO')}`);
+
+            // Construir serie Mes 0 a Mes 12
+            monthlySeries = [];
+            let cum = -INITIAL_CAPEX;
+            let paybackMonth = null;
+
+            monthlySeries.push({
+                period: 'Mes 0 (Arranque)',
+                revenue: 0,
+                expense: INITIAL_CAPEX,
+                net: -INITIAL_CAPEX,
+                cumulative: cum
+            });
+
+            for (let m = 1; m <= 12; m++) {
+                cum += monthlyNet;
+                if (paybackMonth === null && cum >= 0) {
+                    paybackMonth = m;
+                }
+                monthlySeries.push({
+                    period: `Mes ${m}`,
+                    revenue: monthlyRevenue,
+                    expense: opex,
+                    net: monthlyNet,
+                    cumulative: cum
+                });
+            }
+
+            const finalCumulative = monthlySeries[monthlySeries.length - 1].cumulative;
+            const marginPct = monthlyRevenue > 0 ? Math.round((monthlyNet / monthlyRevenue) * 100) : 0;
+
+            setText('kpi-initial-capex', `Bs ${INITIAL_CAPEX.toLocaleString('es-BO')}`);
+            setText('kpi-annual-revenue', `Bs ${annualRevenue.toLocaleString('es-BO')}`);
+            setText('kpi-monthly-units', `${units.toFixed(1).replace('.', ',')} kit/mes • Bs ${price.toLocaleString('es-BO')} ref.`);
+            setText('kpi-net-cashflow', `${finalCumulative >= 0 ? '' : '-'}Bs ${Math.abs(finalCumulative).toLocaleString('es-BO')}`);
+            setText('kpi-payback', paybackMonth ? `Recuperación estimada: Mes ${paybackMonth}` : 'Recuperación posterior al Mes 12');
+            setText('kpi-margin', `${marginPct}%`);
+
+            const interpEl = document.getElementById('cashflow-interpretation');
+            if (interpEl) {
+                if (monthlyNet > 0 && paybackMonth) {
+                    interpEl.textContent = `Con un margen neto mensual de Bs ${monthlyNet.toLocaleString('es-BO')}, el flujo acumulado cruza a positivo en el Mes ${paybackMonth} y cierra el año en Bs ${finalCumulative.toLocaleString('es-BO')}.`;
+                } else if (monthlyNet > 0) {
+                    interpEl.textContent = `El margen mensual es positivo (+Bs ${monthlyNet.toLocaleString('es-BO')}/mes), aunque se requieren más meses para cubrir la inversión inicial de Bs ${INITIAL_CAPEX.toLocaleString('es-BO')}.`;
+                } else {
+                    interpEl.textContent = `En este supuesto los egresos mensuales superan o igualan los ingresos (Bs ${monthlyNet.toLocaleString('es-BO')}/mes); convendría elevar el volumen de kits o reducir costos operativos.`;
+                }
+            }
+
+            renderCashflowTable();
+            drawCashflowChart();
+        }
+
+        function renderCashflowTable() {
+            const tbody = document.getElementById('cashflow-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = monthlySeries.map(row => {
+                const netClass = row.net >= 0 ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold';
+                const cumClass = row.cumulative >= 0 ? 'text-sky-800 font-extrabold' : 'text-amber-700 font-extrabold';
+                return `
+                    <tr class="hover:bg-emerald-50/60 transition">
+                        <td class="py-2.5 px-4 font-bold text-slate-900">${row.period}</td>
+                        <td class="py-2.5 px-4 text-right text-slate-700">Bs ${row.revenue.toLocaleString('es-BO')}</td>
+                        <td class="py-2.5 px-4 text-right text-slate-700">Bs ${row.expense.toLocaleString('es-BO')}</td>
+                        <td class="py-2.5 px-4 text-right ${netClass}">${row.net >= 0 ? '+' : '-'}Bs ${Math.abs(row.net).toLocaleString('es-BO')}</td>
+                        <td class="py-2.5 px-4 text-right ${cumClass}">${row.cumulative >= 0 ? '' : '-'}Bs ${Math.abs(row.cumulative).toLocaleString('es-BO')}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        const chartCanvas = document.getElementById('cashflowChartCanvas');
+        const chartCtx = chartCanvas.getContext('2d');
+
+        function resizeChartCanvas() {
+            if (!chartCanvas) return;
+            const rect = chartCanvas.parentElement.getBoundingClientRect();
+            chartCanvas.width = rect.width;
+            chartCanvas.height = rect.height;
+            drawCashflowChart();
+        }
+        window.addEventListener('resize', resizeChartCanvas);
+
+        function drawCashflowChart() {
+            if (!chartCanvas || !monthlySeries.length) return;
+            const w = chartCanvas.width;
+            const h = chartCanvas.height;
+            if (!w || !h) return;
+
+            chartCtx.clearRect(0, 0, w, h);
+
+            const padLeft = 48;
+            const padRight = 18;
+            const padTop = 22;
+            const padBottom = 34;
+            const plotW = Math.max(40, w - padLeft - padRight);
+            const plotH = Math.max(40, h - padTop - padBottom);
+
+            const allVals = monthlySeries.flatMap(d => [d.net, d.cumulative, 0]);
+            const maxVal = Math.max(...allVals);
+            const minVal = Math.min(...allVals);
+            const span = Math.max(1000, maxVal - minVal);
+
+            const yForVal = (val) => padTop + ((maxVal - val) / span) * plotH;
+            const zeroY = yForVal(0);
+
+            // Línea de cero
+            chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+            chartCtx.lineWidth = 1.5;
+            chartCtx.beginPath();
+            chartCtx.moveTo(padLeft, zeroY);
+            chartCtx.lineTo(w - padRight, zeroY);
+            chartCtx.stroke();
+
+            // Etiquetas eje Y
+            chartCtx.fillStyle = '#94a3b8';
+            chartCtx.font = 'bold 10px sans-serif';
+            chartCtx.textAlign = 'right';
+            chartCtx.fillText(`${Math.round(maxVal / 1000)}k`, padLeft - 6, padTop + 6);
+            chartCtx.fillText('0', padLeft - 6, zeroY + 3);
+            chartCtx.fillText(`${Math.round(minVal / 1000)}k`, padLeft - 6, padTop + plotH);
+
+            const count = monthlySeries.length;
+            const stepX = plotW / count;
+            const barW = Math.max(8, Math.min(24, stepX * 0.52));
+
+            // Barras de Flujo Neto
+            monthlySeries.forEach((d, idx) => {
+                const cx = padLeft + idx * stepX + stepX * 0.5;
+                const yVal = yForVal(d.net);
+                const top = Math.min(zeroY, yVal);
+                const height = Math.max(3, Math.abs(yVal - zeroY));
+
+                chartCtx.fillStyle = d.net >= 0 ? 'rgba(52, 211, 153, 0.78)' : 'rgba(244, 63, 94, 0.78)';
+                chartCtx.beginPath();
+                chartCtx.roundRect(cx - barW / 2, top, barW, height, 4);
+                chartCtx.fill();
+
+                // Etiquetas en meses pares
+                if (idx % 2 === 0) {
+                    chartCtx.fillStyle = '#cbd5e1';
+                    chartCtx.font = 'bold 10px sans-serif';
+                    chartCtx.textAlign = 'center';
+                    chartCtx.fillText(idx === 0 ? 'M0' : `M${idx}`, cx, h - 10);
+                }
+            });
+
+            // Línea de Flujo Acumulado
+            chartCtx.strokeStyle = '#38bdf8';
+            chartCtx.lineWidth = 3;
+            chartCtx.beginPath();
+            monthlySeries.forEach((d, idx) => {
+                const cx = padLeft + idx * stepX + stepX * 0.5;
+                const cy = yForVal(d.cumulative);
+                if (idx === 0) chartCtx.moveTo(cx, cy);
+                else chartCtx.lineTo(cx, cy);
+            });
+            chartCtx.stroke();
+
+            // Puntos sobre la línea acumulada
+            monthlySeries.forEach((d, idx) => {
+                const cx = padLeft + idx * stepX + stepX * 0.5;
+                const cy = yForVal(d.cumulative);
+                chartCtx.beginPath();
+                chartCtx.arc(cx, cy, 4, 0, Math.PI * 2);
+                chartCtx.fillStyle = '#7dd3fc';
+                chartCtx.fill();
+            });
+        }
+
+        window.onload = function() {
+            resizeChartCanvas();
+            recalculateCashflow();
+        };
+    </script>
+</body>
+</html>
